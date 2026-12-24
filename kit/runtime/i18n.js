@@ -129,17 +129,35 @@ function t(value) {
 
 // Japanese typically has no spaces between words. Wrap between kana and kanji
 // while keeping short Latin words, identifiers and numbers together.
-function wrapJapanese(s, w, widthOf) {
-    const tokens = s.match(/[\x21-\x7e]+|./gu) || [], lines = [];
-    let line = '';
-    tokens.forEach((token) => {
-        if (line && widthOf(line + token) > w) {
-            lines.push(line.replace(/\s+$/, ''));
-            line = '';
+const noLineStart = /^[、。，．・：；？！‼⁇⁈⁉…‥ーｰ〜～々ゝゞヽヾぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶㇰ-ㇿｧ-ｯﾞﾟ）］｝〉》」』】〕〗〙〛’”»､｡｣,.:;!?)\]}]/;
+const noLineEnd = /[（［｛〈《「『【〔〖〘〚‘“«｢(\[{]$/;
+function wrapJapanese(s, w, widthOf, maxLines) {
+    // Keep ASCII runs intact. Spaces around a break do not go on either line.
+    const tokens = s.trim().match(/[!-~]+|./gu) || [], lines = [];
+    const legal = (head, tail) => !noLineEnd.test(head) && !noLineStart.test(tail);
+    while (tokens.length) {
+        const line = (n) => tokens.slice(0, n).join('').replace(/\s+$/, '');
+        const rest = (n) => tokens.slice(n).join('').replace(/^\s+/, '');
+        let limit = 1;
+        while (limit <= tokens.length && widthOf(line(limit)) <= w) limit++;
+        if (limit > tokens.length) { lines.push(line(tokens.length)); break; }
+        let at = limit - 1;
+        while (at > 0 && !legal(line(at), rest(at))) at--;
+        // At an impractically narrow width keep an indivisible group together,
+        // rather than leaving an opening bracket or a small kana stranded.
+        if (!at) {
+            at = limit;
+            while (at < tokens.length && !legal(line(at), rest(at))) at++;
         }
-        if (line || token !== ' ') line += token;
-    });
-    if (line) lines.push(line);
+        if (lines.length + 1 === maxLines) {
+            while (at && (widthOf(line(at) + '…') > w || noLineEnd.test(line(at)))) at--;
+            lines.push(line(at) + '…');
+            break;
+        }
+        lines.push(line(at));
+        tokens.splice(0, at);
+        while (tokens.length && /^\s+$/.test(tokens[0])) tokens.shift();
+    }
     return lines;
 }
 

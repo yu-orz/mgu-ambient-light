@@ -1,5 +1,6 @@
 {
   "id": "ambient_config_ja",
+  "language": "ja",
   "title": "Ambient config",
   "description": "Any colour on the ambient light, animations, and a look for each driving mode",
   "texts": {

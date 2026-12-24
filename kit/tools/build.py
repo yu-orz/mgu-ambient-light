@@ -17,7 +17,7 @@ import gzip, json, os, re, shutil, sys, tarfile, tempfile, uuid
 from xml.sax.saxutils import escape
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pack_data  # noqa: E402
-from localize import DEFAULT_LANGUAGES, unicode_resources, localize_spec, load_locale, languages, credit, credit_name, normalize_language, discover_hmi_locales, text as localize_text
+from localize import default_language, unicode_resources, localize_spec, load_locale, languages, credit, credit_name, normalize_language, discover_hmi_locales, text as localize_text
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -614,10 +614,10 @@ def build(app_id, language=None, preview_only=False):
                          'or use --preview-only for an offline preview (no installable package).')
     adir = os.path.join(APPS, app_id)
     spec = json.load(open(os.path.join(adir, 'app.json'), encoding='utf-8'))
-    default_language = DEFAULT_LANGUAGES.get(spec.get('id'), 'en')
-    language = normalize_language(language) if language is not None else default_language
+    default = default_language(spec)
+    language = normalize_language(language) if language is not None else default
     spec = localize_spec(spec, language)
-    hmi_locales = discover_hmi_locales() if language == default_language == 'en' else {}
+    hmi_locales = discover_hmi_locales() if language == 'en' else {}
     spec.setdefault('id', app_id)
     ver = spec['version']
     stage = os.path.join(DIST, app_id)
@@ -791,12 +791,20 @@ def build(app_id, language=None, preview_only=False):
         locale['hmiLanguages'] = {
             name: tag for tag, resources in hmi_locales.items() for name in resources['hmiLanguages']
         }
+    elif language == 'ja':
+        # Fail closed when the catalog changes without a fresh Japanese atlas.
+        check_catalog_glyphs(os.path.join(src, 'javascript', 'kit', 'fonts'), {'ja': locale['strings']})
     if credit(language):
         locale['credit'] = credit(language)['corner']
     json.dump(locale, open(os.path.join(src, 'javascript', 'kit', 'locale.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False)
     if preview_only:
         print('%s %s: offline preview in %s (NO SDK, NOT INSTALLABLE)' % (app_id, ver, stage))
         return
+    if default == 'ja':
+        for name in ('LICENSE', 'NOTICE.zh-CN.md'):
+            legal = os.path.join(ROOT, name)
+            if os.path.isfile(legal):
+                shutil.copyfile(legal, os.path.join(src, name))
     shutil.copy(os.path.join(SDK, 'index.js'), os.path.join(src, 'node_modules', 'oap-sdk', 'index.js'))
     shutil.copy(os.path.join(SDK, 'package.json'), os.path.join(src, 'node_modules', 'oap-sdk', 'package.json'))
 

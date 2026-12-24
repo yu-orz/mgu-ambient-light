@@ -5,6 +5,7 @@ name: App tests
 on:
   pull_request:
     paths:
+      - 'mgu-repo.json'
       - 'apps/**'                 # test_zh.py checks every app.json and the text in every app
       - 'kit/runtime/**'
       - 'kit/tools/test_*'
@@ -18,10 +19,13 @@ on:
       - 'kit/tools/build_diagnostic_ru.py'
       - 'kit/tools/build_diagnostic_zh.py'
       - 'kit/tools/bake_cjk.py'
+      - 'kit/tools/bake_japanese.py'
+      - 'kit/tools/sync_locales.py'
       - 'kit/tools/locale-revisions.json'
       - '.github/workflows/app-tests.yml'
   push:
     paths:
+      - 'mgu-repo.json'
       - 'apps/**'                 # test_zh.py checks every app.json and the text in every app
       - 'kit/runtime/**'
       - 'kit/tools/test_*'
@@ -35,6 +39,8 @@ on:
       - 'kit/tools/build_diagnostic_ru.py'
       - 'kit/tools/build_diagnostic_zh.py'
       - 'kit/tools/bake_cjk.py'
+      - 'kit/tools/bake_japanese.py'
+      - 'kit/tools/sync_locales.py'
       - 'kit/tools/locale-revisions.json'
       - '.github/workflows/app-tests.yml'
 
@@ -152,7 +158,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '8.16.2'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: node --version
+      - run: python3 kit/tools/build.py ambient_config_ja --preview-only
+      - run: node kit/tools/test_ja.js dist/ambient_config_ja
       - run: node kit/tools/test_car_gear.js
       - run: node kit/tools/test_dtc_idle.js
       - run: node kit/tools/test_faults_plausibility.js

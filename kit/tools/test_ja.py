@@ -2,6 +2,7 @@
 """Check Japanese source text, generated resources and an offline package build."""
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -21,6 +22,20 @@ MANIFEST = json.loads((APP / 'app.json').read_text(encoding='utf-8'))
 TSV = KIT / 'runtime/locales/ja.tsv'
 CATALOG = json.loads(TSV.with_suffix('.json').read_text(encoding='utf-8'))
 CREDIT = json.loads((KIT / 'localization/credit.ja.json').read_text(encoding='utf-8'))
+
+# Match the Store's ID and safeRel rules without importing the separate Store repo.
+listing = json.loads((ROOT / 'mgu-repo.json').read_text(encoding='utf-8'))
+entry, = listing['components']
+assert listing['schema'] == 1 and entry['kind'] == 'app' and not {'apps', 'tools'} & listing.keys()
+assert re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,63}', entry['id']) and entry['id'] == MANIFEST['id']
+build_config = entry['build']
+assert build_config['args'] == ['{id}'] and build_config['output'] == 'dist/{id}@{version}.tgz'
+assert build_config['sdk'] == 'oap-sdk'
+assert {'LICENSE', 'NOTICE.zh-CN.md', build_config['sdk']} <= set(build_config['shared'])
+for rel in [entry['path'], build_config['python'], *build_config['shared']]:
+    assert '\\' not in rel and all(part not in ('', '.', '..') for part in rel.split('/')), rel
+    assert rel == build_config['sdk'] or (ROOT / rel).exists(), rel
+assert ROOT / entry['path'] == APP and (ROOT / build_config['python']).is_file()
 
 rows = [line.split('\t') for line in TSV.read_text(encoding='utf-8').splitlines()
         if line and not line.startswith('#')]
@@ -45,6 +60,38 @@ for file in list(APP.glob('*.js')) + [KIT / 'runtime' / (f + '.js') for f in
     for literal in re.findall(r"(?:\b(?:translate|localizeLabel)|\b(?:cv|r)\.text)\('((?:\\.|[^'\\])*)'(?=\s*[,)]|$)", source):
         if re.search(r'[a-zA-Z]', literal):
             source_text.add(literal.replace("\\'", "'"))
+
+# Canvas labels can also be arguments to G helpers, ternary branches or entries
+# in the data arrays passed to those helpers. Only whole literals are keys;
+# fragments of interpolated labels are checked by the runtime test.
+literal = r"'((?:\\.|[^'\\\n])*)'"
+arg = r"(?:[^,()\n]|\([^()\n]*\))*"
+for file in (APP / 'main.js', APP / 'seqview.js'):
+    source = file.read_text(encoding='utf-8')
+    draw_arg = re.compile(r'\b(?:G\.(?:button|panel)\((?:' + arg + r',){6}|(?:cv|r)\.text\()'
+                          r"((?:'(?:\\.|[^'\\\n])*'|[^,'\n])*)")
+    for match in draw_arg.finditer(source):
+        label = match[1]
+        # Only parse a literal in the label, not a comparison such as
+        # part === 'all' or a prefix such as 'Animation for ' + mode.
+        for value in re.findall(r'(?:^|[?:])\s*' + literal + r'\s*(?=:|$)', label):
+            if re.search(r'[a-zA-Z]', value):
+                source_text.add(value.replace("\\'", "'"))
+    for value in re.findall(r"\[(?:'[\w-]+'|\d+),\s*" + literal + r'\s*\]', source):
+        if re.match(r'[A-Z]', value):
+            source_text.add(value.replace("\\'", "'"))
+    for name in ('TABS', 'MODE_NAMES', 'LOOKS', 'ORDER_NAMES', 'togs'):
+        for body in re.findall(r'\bconst ' + name + r' = ([^;]+);', source):
+            source_text.update(v for v in re.findall(literal, body) if re.match(r'[A-Z]', v))
+    for value in re.findall(r"\btog\('[\w-]+',\s*" + literal, source):
+        source_text.add(value)
+for value in re.findall(literal, (APP / 'scenes.js').read_text(encoding='utf-8').split('const NAMES = ', 1)[1].split(';', 1)[0]):
+    source_text.add(value)
+presets = (APP / 'presets.js').read_text(encoding='utf-8')
+for value in re.findall(r"\[['\"][\w-]+['\"],\s*" + literal, presets):
+    if re.match(r'[A-Z]', value):
+        source_text.add(value)
+source_text.update(re.findall(r'\bname:\s*' + literal, presets))
 assert not source_text - CATALOG.keys(), sorted(source_text - CATALOG.keys())
 
 spec = localize_spec(MANIFEST)
@@ -63,8 +110,8 @@ for key in ('strobe', 'stealth', 'strobeLever', 'strobeLeverDriving'):
 
 font = KIT / 'localization/fonts/cjk-ja.json'
 data = json.loads(font.read_text(encoding='utf-8'))
-assert data['family'] == 'cjk' and data['source'].startswith('Noto Sans CJK JP')
-assert data['fontSha256'] == 'b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a'
+assert data['family'] == 'cjk' and data['source'] == 'Noto Sans CJK JP Medium (OFL-1.1)'
+assert data['fontSha256'] == '197d5e1e019faca33a4d55931c7d68b8056f3b97cb862049f5cb8de9efdfb8ce'
 atlas, = data['sizes']
 assert atlas['atlasW'] == 1024 and atlas['atlasH'] <= 2048
 kana = {chr(cp) for first, last in ((0x3040, 0x30FF), (0x31F0, 0x31FF), (0xFF66, 0xFF9F))
@@ -79,8 +126,14 @@ with tempfile.TemporaryDirectory(prefix='mgu-ja-test-') as tmp:
     sdk.mkdir()
     (sdk / 'index.js').write_text('module.exports = {}; // fixture, never install\n', encoding='utf-8')
     (sdk / 'package.json').write_text('{"name":"oap-sdk","version":"0.0.0","main":"index.js"}', encoding='utf-8')
-    with patch.object(build, 'SDK', str(sdk)), patch.object(build, 'DIST', tmp):
+    apps = Path(tmp) / 'apps'
+    shutil.copytree(APP, apps / APP.name)
+    renamed = apps / (APP.name + '2')
+    shutil.copytree(APP, renamed)
+    (renamed / 'app.json').write_text(json.dumps(dict(MANIFEST, id=renamed.name)), encoding='utf-8')
+    with patch.multiple(build, SDK=str(sdk), DIST=tmp, APPS=str(apps)):
         build.build(APP.name)
+        build.build(renamed.name)
     with tarfile.open(Path(tmp) / 'ambient_config_ja@2.8.33.tgz') as bundle:
         def read(path):
             with bundle.extractfile('package/' + path) as f:
@@ -92,6 +145,8 @@ with tempfile.TemporaryDirectory(prefix='mgu-ja-test-') as tmp:
         assert json.loads(read('javascript/kit/app-spec.json'))['settings'] == spec['settings']
         assert read('javascript/kit/fonts/cjk.json') == font.read_bytes()
         assert read('javascript/kit/fonts/OFL-NotoSansJP.txt') == (font.parent / 'OFL-NotoSansJP.txt').read_bytes()
+        for legal in ('LICENSE', 'NOTICE.zh-CN.md'):
+            assert read(legal) == (ROOT / legal).read_bytes()
         assert not any(n in bundle.getnames() for n in (
             'package/javascript/kit/fonts/OFL-NotoSansSC.txt', 'package/javascript/kit/fonts/korean.json'))
         assert json.loads(read('rhmiData/application.json'))['application']['defaultLanguage'] == 'ja_JP'
@@ -108,5 +163,28 @@ with tempfile.TemporaryDirectory(prefix='mgu-ja-test-') as tmp:
         assert all(s['atlasW'] <= 1024 and s['atlasH'] <= 4096 for s in sizes)
         assert sum(s['atlasH'] for s in sizes) < 8192
     subprocess.run(['node', str(KIT / 'tools/test_ja.js'), str(Path(tmp) / APP.name)], cwd=ROOT, check=True)
+    with tarfile.open(Path(tmp) / 'ambient_config_ja2@2.8.33.tgz') as copied:
+        def read_copy(path):
+            return copied.extractfile('package/' + path).read()
+        assert json.loads(read_copy('package.json'))['name'] == renamed.name
+        assert json.loads(read_copy('javascript/kit/locale.json')) == locale
+        assert json.loads(read_copy('javascript/kit/app-spec.json'))['title'] == spec['title']
+        assert read_copy('javascript/kit/fonts/cjk.json') == font.read_bytes()
+    with patch.multiple(build, SDK=str(sdk), DIST=tmp, APPS=str(apps)):
+        build.build(APP.name, 'en')
+    with tarfile.open(Path(tmp) / 'ambient_config_ja@2.8.33-en.1.tgz') as english:
+        def read_en(path):
+            return json.load(english.extractfile('package/' + path))
+        assert read_en('package.json')['version'] == '2.8.33-en.1'
+        assert read_en('javascript/kit/app-spec.json')['title'] == MANIFEST['title']
+        en_locale = read_en('javascript/kit/locale.json')
+        assert en_locale['language'] == 'en' and en_locale['hmiStrings']['zh-CN']
+        assert en_locale['hmiLanguages'] == {'CHINESISCH_SIMPLE': 'zh-CN', 'KANTONESISCH_SIMPLE': 'zh-CN'}
+        en_manifest = english.extractfile('package/manifest.json').read()
+        assert b'de.bmw.infotainment.hmi.hmicontext.HMIContext' in en_manifest
+        assert b'currentDisplayLanguage' in en_manifest
+        for tag in ('zh_CN', 'zh_yue_Hans_CN'):
+            tbl = read_en(prefix + tag + '.json')
+            assert tbl != read_en(prefix + 'en_GB.json') and '氛围灯设置' in tbl.values()
 print('PASS: %d catalog rows, %d glyphs, 33 Japanese HMI tables, %d packaged atlas rows' %
       (len(CATALOG), len(atlas['glyphs']), sum(s['atlasH'] for s in sizes)))

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Bake the Japanese UI atlas from Noto Sans CJK JP Regular (TTC face 0).
+"""Bake the Japanese UI atlas from Noto Sans CJK JP Medium (TTC face 0).
 
-python3 kit/tools/bake_japanese.py [path/to/NotoSansCJK-Regular.ttc]
+python3 kit/tools/bake_japanese.py [path/to/NotoSansCJK-Medium.ttc]
 Regeneration needs Pillow and the fonts-noto-cjk 2.004 TTC, not the app build.
 """
 import argparse
@@ -15,16 +15,16 @@ from PIL import ImageFont
 import bake_fonts as baker
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-SHA256 = 'b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a'
+SHA256 = '197d5e1e019faca33a4d55931c7d68b8056f3b97cb862049f5cb8de9efdfb8ce'
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('font', nargs='?', type=Path,
-                        default=Path('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'))
+                        default=Path('/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc'))
     font = parser.parse_args().font
     if not font.is_file() or hashlib.sha256(font.read_bytes()).hexdigest() != SHA256:
-        raise SystemExit('Noto Sans CJK Regular TTC 2.004 missing or SHA-256 mismatch')
+        raise SystemExit('Noto Sans CJK Medium TTC 2.004 missing or SHA-256 mismatch')
     baker.load = lambda _name, _var, size: ImageFont.truetype(str(font), size, index=0)
     words = json.loads((ROOT / 'kit/runtime/locales/ja.json').read_text(encoding='utf-8'))
     credit = (ROOT / 'kit/localization/credit.ja.json').read_text(encoding='utf-8')
@@ -48,7 +48,7 @@ def main():
         raise SystemExit('Japanese atlas exceeds its reserved GPU budget')
     atlas['glyphs'][ord('✕')] = list(atlas['glyphs'][ord('×')])
     cache_key = hashlib.sha256(json.dumps(atlas, separators=(',', ':')).encode()).hexdigest()[:16]
-    data = {'family': 'cjk', 'source': 'Noto Sans CJK JP (OFL-1.1)', 'fontSha256': SHA256,
+    data = {'family': 'cjk', 'source': 'Noto Sans CJK JP Medium (OFL-1.1)', 'fontSha256': SHA256,
             'cacheKey': cache_key, 'sizes': [atlas]}
     out = ROOT / 'kit/localization/fonts/cjk-ja.json'
     out.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')

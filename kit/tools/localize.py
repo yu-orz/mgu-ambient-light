@@ -6,13 +6,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 LOCALES = ROOT / 'kit/runtime/locales'
-DEFAULT_LANGUAGES = {'ambient_config_ja': 'ja'}
 
 
 def normalize_language(language):
     """Accept regional Korean and Spanish CLI tags while keeping one catalog/package identity."""
     tag = language.lower().replace('_', '-')
     return 'ko' if tag in ('ko', 'ko-kr') else 'es' if tag in ('es', 'es-es') else language
+
+
+def default_language(spec):
+    return normalize_language(spec.get('language', 'en'))
 
 
 def credit(language):
@@ -62,11 +65,11 @@ def package_version(version, language, default_language='en'):
 
 
 def localize_spec(spec, language=None):
-    default_language = DEFAULT_LANGUAGES.get(spec.get('id'), 'en')
-    language = normalize_language(language) if language is not None else default_language
+    default = default_language(spec)
+    language = normalize_language(language) if language is not None else default
     words = load_locale(language)
     s = copy.deepcopy(spec)
-    s['version'] = package_version(s['version'], language, default_language)
+    s['version'] = package_version(s['version'], language, default)
     s['title'] = text(s['title'], words)
     if language == 'ja' and 'description' in s:
         s['description'] = text(s['description'], words)

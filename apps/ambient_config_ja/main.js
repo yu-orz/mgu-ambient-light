@@ -438,21 +438,23 @@ mgu.run({
             'has stopped changing them. Turn its colour and its drive-mode colours off in IterioDev\'s Ambient Light app (the seats ' +
             'keep working), or uninstall Comfort in the Store (Installed, Head-unit tools, Comfort).';
         // in red, so it is seen: nothing on these tabs reaches the lights while Comfort runs
-        function warnOthers(cv, t, x, y, w) {
+        function warnOthers(cv, t, x, y, w, bottom) {
             const head = cv.textWidth(translate('Another ambient app is running'), 22, { font: 'bold', literal: true }) <= w
                 ? 'Another ambient app is running' : 'Another ambient app';
             cv.text(head, x, y, 22, t.crit, { font: 'bold' });
-            const text = translate(COMFORT_WARNING), lines = getLanguage() === 'ja'
-                ? wrapJapanese(text, w, (line) => cv.textWidth(line, 18, { literal: true })) : [];
+            const text = translate(COMFORT_WARNING), japanese = getLanguage() === 'ja';
+            const step = japanese ? 20 : 24, first = y + 30;
+            const lines = japanese
+                ? wrapJapanese(text, w, (line) => cv.textWidth(line, 18, { literal: true }), Math.floor((bottom - first) / step) + 1) : [];
             // translated whole before wrapping, so a localized build wraps its own sentence
-            if (getLanguage() !== 'ja') text.split(' ').forEach((word) => {
+            if (!japanese) text.split(' ').forEach((word) => {
                 const last = lines.length - 1, joined = last >= 0 ? lines[last] + ' ' + word : word;
                 if (last >= 0 && cv.textWidth(joined, 18, { literal: true }) <= w) lines[last] = joined; else lines.push(word);
             });
-            lines.forEach((line, i) => cv.text(line, x, y + 30 + i * 24, 18, t.crit, { literal: true }));
+            lines.forEach((line, i) => cv.text(line, x, first + i * step, 18, t.crit, { literal: true }));
         }
-        function status(cv, t, x, y) {
-            if (others.comfort) return warnOthers(cv, t, x, y, 1560 - x);
+        function status(cv, t, x, y, warningBottom) {
+            if (others.comfort) return warnOthers(cv, t, x, y, 1560 - x, warningBottom);
             const n = lights.lights.length;
             const s = lights.state === 'finding' ? 'Looking for the car\'s lights...'
                 : lights.state === 'none' ? 'The car\'s lights did not answer'
@@ -499,7 +501,7 @@ mgu.run({
             if (editing) return editBar(cv, t, x);
             G.button(cv, t, x, 210, 268, 48, 'Original colour', () => { control.carColour(); return redraw(); }, { primary: !control.on(), key: 'car' });
             G.button(cv, t, x, 270, 268, 48, 'Save favourite', () => { control.saveFav(); return redraw(); }, { key: 'save' });
-            status(cv, t, x, 352);
+            status(cv, t, x, 352, 502);
             // one colour on all lights (the reads failed once, maybe with the ignition off): read again by hand (#347)
             if (lights.blind && !others.comfort && lights.state !== 'finding') G.button(cv, t, x, 392, 268, 48, 'Look again', () => { lookAgain().catch((e) => log.warn('lights: ' + e)); return redraw(); }, { key: 'again-blind' });
         }
@@ -531,7 +533,7 @@ mgu.run({
                     { primary: n === now, busy: !ambient.available, key: 'slot-' + n });
             }
             G.button(cv, t, 796, 386, 0, 48, 'Look again', () => { lookAgain().catch((e) => log.warn('lights: ' + e)); return redraw(); }, { key: 'again' });
-            if (others.comfort) warnOthers(cv, t, 1346, 136, 214);
+            if (others.comfort) warnOthers(cv, t, 1346, 136, 214, 502);
         }
 
         function drawAnimations(cv, t) {
@@ -557,7 +559,7 @@ mgu.run({
             cv.text('Colours: on the Colour tab', x, 214, 18, t.dim);
             if (editing) return editBar(cv, t, x);
             G.button(cv, t, x, 240, 0, 48, 'Original colour', () => { control.carColour(); return redraw(); }, { primary: !control.on(), key: 'car2' });
-            status(cv, t, x, 330);
+            status(cv, t, x, 330, 440);
             // over every look, off until switched on: the turn signal's green glow, an open door's red, the hazards' red
             // pulse. Under the other ambient app's warning (4 lines, to y 440) all three side by side, a little lower
             const togs = others.comfort ? [[x, 460, 128, 40, 'Turn glow'], [x + 136, 460, 128, 40, 'Door red'], [x + 272, 460, 128, 40, 'Hazard red']]

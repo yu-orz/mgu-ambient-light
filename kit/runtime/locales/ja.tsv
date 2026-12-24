@@ -21,7 +21,7 @@ Open door: the car's own warning (G20 / G26)	ドア開時：車両標準の警�
 Footwell lights white with a door open (the car's own entry light)	ドア開時に足元を白く点灯（車両の乗降用照明）
 Footwell lights always the car's (keeps the white reading light)	足元は常に車両標準（白色の読書灯を維持）
 Turn glow and door red on both strips of a door line (G26: slower blink)	ウインカー連動とドア開時の赤色点灯をドアの上下両方に適用（G26：点滅が遅くなります）
-Hazard red	ハザード赤点滅
+Hazard red	ハザード赤
 High beam strobe and light show (only for use on private property)	ハイビームのストローブとライトショー（私有地でのみ使用可）
 Stealth: headlights dark while parked (only for use on private property)	ステルス：停車中にヘッドライトを消灯（私有地でのみ使用可）
 Stealth minutes	ステルスの継続時間
@@ -136,7 +136,7 @@ Welcome sweep	ウェルカム演出
 Speed	速さ
 Colours: on the Colour tab	色は［カラー］タブで変更
 Turn glow	方向指示連動
-Door red	ドア開で赤点灯
+Door red	ドア開で赤
 {0} writes a second, {1} frames a second	書き込み：毎秒 {0} 回、描画：毎秒 {1} フレーム
 By driving mode	走行モード別の照明
 BMW's original colour	BMW の純正カラー
@@ -153,7 +153,7 @@ Tap to save the look on now	押すと現在の照明を保存
 Delete	削除
 Another ambient app is running	別の照明アプリが動作中
 Another ambient app	別の照明アプリ
-IterioDev's Comfort tool has its ambient colour on and changes the same lights, so Ambient config has stopped changing them. Turn its colour and its drive-mode colours off in IterioDev's Ambient Light app (the seats keep working), or uninstall Comfort in the Store (Installed, Head-unit tools, Comfort).	IterioDev の Comfort が同じ照明を制御しているため、本アプリは照明の変更を停止しました。IterioDev の Ambient Light でカラーと走行モード別カラーをオフにすると、シート機能は引き続き使えます。または、Store の［Installed］→［Head-unit tools］→［Comfort］でアンインストールしてください。
+IterioDev's Comfort tool has its ambient colour on and changes the same lights, so Ambient config has stopped changing them. Turn its colour and its drive-mode colours off in IterioDev's Ambient Light app (the seats keep working), or uninstall Comfort in the Store (Installed, Head-unit tools, Comfort).	IterioDev の Comfort が照明を制御中のため変更を停止しました。Ambient Light で色と走行モード別カラーをオフにするか（シートは引き続き使用可）、Store の［Installed］→［Head-unit tools］→［Comfort］で削除してください。
 Looking for the car's lights...	車両のライトを検索中…
 The car's lights did not answer	車両のライトが応答しませんでした
 Original colour (as set in BMW's menu)	純正カラー（BMW メニューの設定）
@@ -178,8 +178,8 @@ Only for use on private property, parked. Driving without headlights is illegal 
 Lever start: On	レバーで開始：オン
 Lever start: Off	レバーで開始：オフ
 L R	L R
-L R Both	左 右 両側
-L Both R	左 両側 右
+L R Both	左→右→両
+L Both R	左→両→右
 Lights	ライト
 How long each flash is lit	1 回の点灯時間
 Stop	停止
@@ -188,7 +188,6 @@ Pattern	パターン
 Flashes a second (Max: about 5, as fast as the car takes them)	毎秒の点滅回数（最大：約 5 回。車両の応答速度による）
 Lever: start / stop	レバーで開始／停止
 {0} flashes	{0} 回点滅
-Hold {0}	{0} 長押し
 Start strobe	ストローブ開始
 Not with this car's body controller.	この車両のボディコントローラーでは使えません。
 Every outside light flashes in turn for 15 s: high beam,	車外灯が 15 秒間、順に点滅します。
@@ -304,6 +303,7 @@ the strobe is running	ストローブが作動中です
 the show is running	ライトショーが作動中です
 the sequence is running	シーケンサーが作動中です
 the stealth is running	ステルスが作動中です
+the learn is running	ハイビームを学習中です
 Strobe not started: {0}	ストローブを開始できません：{0}
 Strobe starting...	ストローブを開始中…
 Strobe on	ストローブ作動中
@@ -541,9 +541,9 @@ The body module refused ({0})	ボディコントローラーが拒否しまし�
 the lights have flashed {0} min in the last {1} min; rest {2} min	直近 {1} 分間のうち {0} 分間、ライトが点滅しました。あと {2} 分間はライトを休ませてください。
 since	開始：
 Sport Plus and Sport Individual	Sport Plus、Sport Individual
-Hold 0.5 s	0.5 秒長押し
-Hold 1 s	1 秒長押し
-Hold 2 s	2 秒長押し
+Hold 0.5 s	0.5秒保持
+Hold 1 s	1秒保持
+Hold 2 s	2秒保持
 month|months	か月
 item|items	件
 change|changes	件
