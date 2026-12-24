@@ -24,7 +24,7 @@ const ticks = async (k) => { for (let i = 0; i < (k || 20); i++) await new Promi
 (async () => {
     /* ---------- the flag between apps ---------- */
     {
-        const a = new Panic('blackbox'), b = new Panic('ambient_config');
+        const a = new Panic('blackbox'), b = new Panic('ambient_config_ja');
         const heard = [];
         b.watch((on, by) => heard.push([on, by]));
         ok(!a.on && !b.on, 'off at first');
@@ -33,7 +33,7 @@ const ticks = async (k) => { for (let i = 0; i < (k || 20); i++) await new Promi
         ok(b.on && b.by === 'blackbox' && heard.length === 1 && heard[0][0] === true, 'one app presses Stop all, the other sees it within 200 ms');
         b.set(false);
         a.poll();
-        ok(!a.on && a.by === 'ambient_config', 'the newest press of any app wins: resumed from the other one');
+        ok(!a.on && a.by === 'ambient_config_ja', 'the newest press of any app wins: resumed from the other one');
         a.set(true);
         const late = [];
         new Panic('service').watch((on) => late.push(on));

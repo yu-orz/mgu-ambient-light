@@ -13,6 +13,7 @@
 const { withAlpha } = require('./canvas');
 const { list, pill } = require('./sheet');
 const G = require('./gauges');
+const { t: translate, getLanguage, wrapJapanese } = require('./i18n');
 
 const W = 1600, TOP = 46, BOTTOM = 512, CONFIRM_MS = 5000;
 const RED = '#e5332a';
@@ -22,6 +23,11 @@ const STEPS = { start: 'while starting', background: 'in its background work', s
 const WHO = { user: 'You', app: 'The app', rollback: 'Went back', reset: 'Reset to defaults', safe: 'Safe mode reset' };
 
 function wrap(r, s, size, w, max) {
+    if (getLanguage() === 'ja') {
+        const lines = wrapJapanese(translate(s), w, (line) => r.textWidth(line, size, { literal: true }));
+        if (lines.length > max) { lines.length = max; lines[max - 1] += '…'; }
+        return lines;
+    }
     const words = String(s).split(/\s+/), out = [];
     let line = '';
     words.forEach((wd) => {
@@ -118,7 +124,8 @@ function valueText(settings, key, v) {
 }
 function changeText(settings, c) {
     const s = settings.item && settings.item(c.key);
-    return (s ? s.label : c.key) + ': ' + valueText(settings, c.key, c.from) + ' > ' + valueText(settings, c.key, c.to);
+    const text = getLanguage() === 'ja' ? translate : String;
+    return text(s ? s.label : c.key) + ': ' + text(valueText(settings, c.key, c.from)) + ' > ' + text(valueText(settings, c.key, c.to));
 }
 
 function historySheet(settings) {
@@ -131,7 +138,8 @@ function historySheet(settings) {
             shown().forEach((x) => {
                 const e = x.e, more = e.changes.length > 1 ? ' (+' + (e.changes.length - 1) + ' more)' : '';
                 const live = armed === x.i && Date.now() - armedAt < CONFIRM_MS;
-                out.push({ label: when(e.at) + '   ' + (WHO[e.by] || e.by) + ':  ' + changeText(settings, e.changes[0]) + more,
+                const by = WHO[e.by] || e.by;
+                out.push({ label: when(e.at) + '   ' + (getLanguage() === 'ja' ? translate(by) : by) + ':  ' + changeText(settings, e.changes[0]) + more,
                     value: live ? 'Press again to go back' : 'Go back to before this', color: live ? RED : null });
             });
             return out;

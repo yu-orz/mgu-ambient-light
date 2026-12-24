@@ -156,7 +156,7 @@ def md5(p):
 
 def main():
     import argparse
-    from localize import languages, package_version, normalize_language
+    from localize import DEFAULT_LANGUAGES, languages, package_version, normalize_language
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--language', type=normalize_language, choices=languages(), default='en',
                         help='UI language; Korean also accepts ko-KR, ko-kr and ko_KR, Spanish es-ES and es_ES')
@@ -178,7 +178,7 @@ def main():
         spec = json.load(open(os.path.join(ROOT, 'apps', app, 'app.json'), encoding='utf-8'))
         app_id = spec.get('id', app)
         ver = spec['version']
-        ver = package_version(ver, args.language)
+        ver = package_version(ver, args.language, DEFAULT_LANGUAGES.get(app_id, 'en'))
         shutil.copyfile(os.path.join(DIST, '%s@%s.mgu' % (app_id, ver)), os.path.join(OUT, 'apps', '%s@%s.mgu' % (app_id, ver)))
     for src, dst in CAR_FILES:
         data = open(os.path.join(DEPLOY, src), 'rb').read().replace(b'\r\n', b'\n')

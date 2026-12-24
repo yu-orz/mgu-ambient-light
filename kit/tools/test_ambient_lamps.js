@@ -1,12 +1,12 @@
 'use strict';
-// Ambient config's Sequencer and Stealth (apps/ambient_config/lamps.js, from Exterior Lights, PR #254): a sequence plays
+// Ambient config's Sequencer and Stealth (apps/ambient_config_ja/lamps.js, from Exterior Lights, PR #254): a sequence plays
 // on the body controller's light functions and gives every used one back (time 0, session left); Stealth darkens both
 // FLM01 headlight units and writes their channels back; both stop at once when the gate says no (the car moving),
 // Stop stops them, nothing is written while the gate says no; FLM02 headlights can't do Stealth. Against a stubbed
 // diagnostic transport that records every request:
 //   node kit/tools/test_ambient_lamps.js
 const path = require('path');
-const APP = path.join(__dirname, '..', '..', 'apps', 'ambient_config');
+const APP = path.join(__dirname, '..', '..', 'apps', 'ambient_config_ja');
 const { Lamps, stealthWhy, playWhy } = require(path.join(APP, 'lamps'));
 const Presets = require(path.join(APP, 'presets'));
 

@@ -34,6 +34,7 @@ const PLURAL_RULES = {
     'zh-CN': () => 0,
     'zh-TW': () => 0,
     ko: () => 0,
+    ja: () => 0,
     es: (n) => (n === 1 ? 0 : 1),
 };
 function plural(n, one, other, lang) {
@@ -47,14 +48,37 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // What t() looks up besides dict, made from it: by any case, and the phrases inside a longer text. Made again whenever
 // the language changes (#353: left as the start's empty English list, the pattern matched at every space and drew
 // "undefined" there). No phrases: no pattern.
-let folded = Object.create(null), pattern = null;
+const slot = /\{(\d+)\}/g;
+let folded = Object.create(null), pattern = null, templates = [];
 function index() {
     folded = Object.create(null);
     Object.keys(dict).forEach((key) => { folded[key.toLowerCase()] = dict[key]; });
-    const phrases = Object.keys(dict).filter((s) => s.length >= 4 && s.indexOf('|') < 0).sort((a, b) => b.length - a.length);
+    const keys = Object.keys(dict).filter((s) => s.indexOf('|') < 0).sort((a, b) => b.length - a.length);
+    const phrases = keys.filter((s) => s.length >= 4 && !/\{\d+\}/.test(s));
     pattern = phrases.length ? new RegExp('(^|[^A-Za-z0-9_./])(' + phrases.map(escape).join('|') + ')(?=$|[^A-Za-z0-9_./])', 'gi') : null;
+    // Match whole assembled display strings before replacing phrases. Call sites
+    // can keep the English strings they also use for logging and status checks.
+    templates = keys.filter((s) => /\{\d+\}/.test(s)).map((key) => {
+        const parts = key.split(slot), ids = [];
+        const match = parts.map((part, i) => {
+            if (i % 2 === 0) return escape(part);
+            ids.push(part);
+            return '(.+?)';
+        }).join('');
+        return { re: new RegExp('^' + match + '$'), ids, value: dict[key] };
+    });
 }
 index();
+function fillTemplate(key) {
+    for (const tpl of templates) {
+        const m = tpl.re.exec(key);
+        if (m) return tpl.value.replace(slot, (_, i) => {
+            const value = m[tpl.ids.indexOf(i) + 1];
+            return value && value.length < key.length ? t(value) : value || '';
+        });
+    }
+    return null;
+}
 // Spanish: a text found only through a key of another case takes the case the English draws it in:
 // "HARDEST STOP" by "Hardest stop" stays uppercase, "Dial" by "dial" starts with a capital, "shifts" in
 // a sentence by "Shifts" starts small (unless the translation starts with an acronym such as HUD).
@@ -79,6 +103,9 @@ function t(value) {
         out = s.slice(0, s.indexOf(key)) + dict[key] + s.slice(s.indexOf(key) + key.length);
     } else if (Object.prototype.hasOwnProperty.call(folded, key.toLowerCase())) {
         out = s.slice(0, s.indexOf(key)) + caseLike(key, folded[key.toLowerCase()]) + s.slice(s.indexOf(key) + key.length);
+    } else if (templates.length && (out = fillTemplate(key)) !== null) {
+        const at = s.indexOf(key);
+        out = s.slice(0, at) + out + s.slice(at + key.length);
     } else {
         // Short words need context: "min 70" is a minimum, "12 min" is minutes.
         // Keep numeric battery capacity values/units while removing the English "of".
@@ -99,4 +126,21 @@ function t(value) {
     cache.set(s, out);
     return out;
 }
-module.exports = { t, plural, PLURAL_RULES, get dict() { return dict; }, getLanguage, setHmiLanguage, followsHmi: !!locale.hmiStrings };
+
+// Japanese typically has no spaces between words. Wrap between kana and kanji
+// while keeping short Latin words, identifiers and numbers together.
+function wrapJapanese(s, w, widthOf) {
+    const tokens = s.match(/[\x21-\x7e]+|./gu) || [], lines = [];
+    let line = '';
+    tokens.forEach((token) => {
+        if (line && widthOf(line + token) > w) {
+            lines.push(line.replace(/\s+$/, ''));
+            line = '';
+        }
+        if (line || token !== ' ') line += token;
+    });
+    if (line) lines.push(line);
+    return lines;
+}
+
+module.exports = { t, plural, PLURAL_RULES, get dict() { return dict; }, getLanguage, setHmiLanguage, followsHmi: !!locale.hmiStrings, wrapJapanese };

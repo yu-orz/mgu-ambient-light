@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 LOCALES = ROOT / 'kit/runtime/locales'
+DEFAULT_LANGUAGES = {'ambient_config_ja': 'ja'}
 
 
 def normalize_language(language):
@@ -55,17 +56,20 @@ def text(value, words):
     return words.get(s, s).replace(' (default)', ' ' + words.get('(default)', '(default)'))
 
 
-def package_version(version, language):
+def package_version(version, language, default_language='en'):
     revisions = json.loads((Path(__file__).parent / 'locale-revisions.json').read_text(encoding='utf-8'))
-    return version if language == 'en' else version + '-' + language.lower().replace('-', '.') + '.' + str(revisions.get(language, 1))
+    return version if language == default_language else version + '-' + language.lower().replace('-', '.') + '.' + str(revisions.get(language, 1))
 
 
-def localize_spec(spec, language):
-    language = normalize_language(language)
+def localize_spec(spec, language=None):
+    default_language = DEFAULT_LANGUAGES.get(spec.get('id'), 'en')
+    language = normalize_language(language) if language is not None else default_language
     words = load_locale(language)
     s = copy.deepcopy(spec)
-    s['version'] = package_version(s['version'], language)
+    s['version'] = package_version(s['version'], language, default_language)
     s['title'] = text(s['title'], words)
+    if language == 'ja' and 'description' in s:
+        s['description'] = text(s['description'], words)
     if language == 'zh-CN' and isinstance(s.get('startWidget'), dict) and 'name' in s['startWidget']:
         s['startWidget']['name'] = text(s['startWidget']['name'], words)
     for screen in s.get('screens', []):

@@ -119,6 +119,7 @@ jobs:
       - run: node kit/tools/test_ambient_strobe.js
       - run: node kit/tools/test_ambient_lamps.js
       - run: node kit/tools/test_ambient_lever.js
+      - run: python3 kit/tools/test_ja.py
       - run: node kit/tools/test_xdrive_live.js
       - run: node kit/tools/test_zh.js
       - run: node kit/tools/test_widget_unicode.js

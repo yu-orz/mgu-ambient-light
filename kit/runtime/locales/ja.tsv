@@ -1,0 +1,552 @@
+# 日本語版: app.json と RHMI 設定
+Ambient config	アンビエントライト
+Any colour on the ambient light, animations, and a look for each driving mode	アンビエントライトの色やアニメーションを変更し、走行モードごとに設定できます。
+Settings	設定
+Car type	車両タイプ
+Petrol or diesel	ガソリン／ディーゼル
+Plug-in hybrid	プラグインハイブリッド
+Look by driving mode	走行モード別の照明
+Welcome sweep at start	起動時のウェルカム演出
+Sport pulse	Sport パルス
+Decor lights (dash, under the door trim) with	装飾ライト（ダッシュボード・ドアトリム下）の連動先
+Upper lights	上側ライト
+Lower lights (like BMW)	下側ライト（BMW 標準）
+Dimmer at night	夜間は照度を下げる
+Off by day (on when the car switches to night)	昼間は消灯（車両が夜間モードになると点灯）
+My colour back at each start	起動時に前回の色に戻す
+Redline shift flash	Redline のシフト点滅
+Turn signal glow	ウインカーと連動
+Open door red	ドア開で赤点灯
+Open door: the car's own warning (G20 / G26)	ドア開時：車両標準の警告灯（G20 / G26）
+Footwell lights white with a door open (the car's own entry light)	ドア開時に足元を白く点灯（車両の乗降用照明）
+Footwell lights always the car's (keeps the white reading light)	足元は常に車両標準（白色の読書灯を維持）
+Turn glow and door red on both strips of a door line (G26: slower blink)	ウインカー連動とドア開時の赤色点灯をドアの上下両方に適用（G26：点滅が遅くなります）
+Hazard red	ハザード赤点滅
+High beam strobe and light show (only for use on private property)	ハイビームのストローブとライトショー（私有地でのみ使用可）
+Stealth: headlights dark while parked (only for use on private property)	ステルス：停車中にヘッドライトを消灯（私有地でのみ使用可）
+Stealth minutes	ステルスの継続時間
+1 min	1 分
+5 min	5 分
+10 min	10 分
+Lever start of the strobe also while driving (only for use on private property)	走行中もレバーでストローブを開始（私有地でのみ使用可）
+Strobe lights	ストローブの対象ライト
+All lights	全ライト
+High beam	ハイビーム
+Strobe: flashes a second (Max: about 5)	ストローブ：毎秒の点滅回数（最大：約 5 回）
+Max	最大
+1	1
+2	2
+3	3
+4	4
+5	5
+Police: flashes on one side before the other	ポリス：片側が点滅してから反対側に切り替える回数
+Strobe: how long each flash is lit	ストローブ：1 回あたりの点灯時間
+50 ms	50 ms
+60 ms	60 ms
+80 ms	80 ms
+100 ms	100 ms
+150 ms	150 ms
+Police order	ポリスの点灯順序
+Left, both, right	左 → 両側 → 右
+Left, right, both	左 → 右 → 両側
+Left, right	左 → 右
+Strobe pattern	ストローブのパターン
+Police	ポリス
+Strobe	ストローブ
+In turn	交互
+Start the strobe with the flasher lever	パッシングレバーでストローブを開始
+Quick flasher pulls that start the strobe	開始に必要なパッシング回数
+How long the flasher stalk is held to stop the strobe	停止に必要なレバーの長押し時間
+0.5 s	0.5 s
+1 s	1 s
+2 s	2 s
+Strobe speed	ストローブの速さ
+Fast	速い
+Normal	標準
+Slow	遅い
+Light show speed	ライトショーの速さ
+Steering wheel	ハンドル位置
+Left	左
+Right	右
+Screen layout	画面レイアウト
+Full screen	全画面
+Standard	標準
+iDrive 7 custom apps	iDrive 7 カスタムアプリ
+GitHub cauliflowermossgrape · github.com/cauliflowermossgrape/idrive7-apps	GitHub cauliflowermossgrape · github.com/cauliflowermossgrape/idrive7-apps
+
+# タブ、色、アニメーション、走行モード
+Colour	カラー
+Animations	アニメーション
+Driving modes	走行モード
+Favourites	お気に入り
+Sport	Sport
+Comfort	Comfort
+Eco Pro	Eco Pro
+Adaptive	Adaptive
+Hybrid	Hybrid
+Electric	Electric
+Sport Plus	Sport Plus
+Sport Individual	Sport Individual
+M1	M1
+M2	M2
+XtraBoost	XtraBoost
+Sport Plus / XtraBoost	Sport Plus / XtraBoost
+Red	赤
+Orange	オレンジ
+Amber	琥珀色
+Yellow	黄
+Green	緑
+Cyan	水色
+Blue	青
+Violet	紫
+Pink	ピンク
+White	白
+Colour for {0}	{0} のカラー
+Animation for {0}	{0} のアニメーション
+Animation	アニメーション
+Whole car	車内全体
+Lower lights	下側ライト
+Colouring	変更範囲
+Brightness	明るさ
+will look	変更イメージ
+In the car	現在の照明
+Original colour	純正カラー
+Save favourite	お気に入りに保存
+Look again	再検索
+Upper	上側
+Dash and door lines	ダッシュボードとドアのライン
+Lower	下側
+Footwells, door pockets and handles	足元、ドアポケット、ドアハンドル
+Changing {0}'s look	{0} の照明を編集中
+It shows whenever {0} is on.	{0} に切り替えると、この照明になります。
+Done	完了
+Any colour needs the body module, which did not answer.	任意の色に変更できません。ボディコントローラーが応答しませんでした。
+BMW's own colours meanwhile:	BMW の純正カラー：
+No animation, a steady colour	点灯したまま色を固定
+Slowly brighter and dimmer	ゆっくり明滅
+Every colour in turn	色を順に切り替え
+Upper colour to lower colour and back	上側と下側の色がゆっくり入れ替わる
+Colour rolling from side to side	色が左右に流れる
+Solid	固定色
+Breathing	ゆっくり明滅
+Rainbow	レインボー
+Smooth fade	グラデーション
+Colour wave	カラーウェーブ
+Welcome sweep	ウェルカム演出
+Speed	速さ
+Colours: on the Colour tab	色は［カラー］タブで変更
+Turn glow	方向指示連動
+Door red	ドア開で赤点灯
+{0} writes a second, {1} frames a second	書き込み：毎秒 {0} 回、描画：毎秒 {1} フレーム
+By driving mode	走行モード別の照明
+BMW's original colour	BMW の純正カラー
+Sport's colour	Sport のカラー
+The driving mode's colour	走行モードのカラー
+The Colour tab's colour	［カラー］タブの色
+Choose colour	色を選ぶ
+Nothing chosen: the Colour tab's colour. Tap Original colour again to undo it.	未設定のときは［カラー］タブの色を使用します。［純正カラー］をもう一度押すと解除できます。
+Nothing chosen: the Colour tab's colour ({0}: Sport's). Tap Original colour again to undo it.	未設定のときは［カラー］タブの色を使用します（{0} は Sport の色）。［純正カラー］をもう一度押すと解除できます。
+Following driving mode	走行モードと連動中
+Not following	走行モードと連動しない
+Empty	未登録
+Tap to save the look on now	押すと現在の照明を保存
+Delete	削除
+Another ambient app is running	別の照明アプリが動作中
+Another ambient app	別の照明アプリ
+IterioDev's Comfort tool has its ambient colour on and changes the same lights, so Ambient config has stopped changing them. Turn its colour and its drive-mode colours off in IterioDev's Ambient Light app (the seats keep working), or uninstall Comfort in the Store (Installed, Head-unit tools, Comfort).	IterioDev の Comfort が同じ照明を制御しているため、本アプリは照明の変更を停止しました。IterioDev の Ambient Light でカラーと走行モード別カラーをオフにすると、シート機能は引き続き使えます。または、Store の［Installed］→［Head-unit tools］→［Comfort］でアンインストールしてください。
+Looking for the car's lights...	車両のライトを検索中…
+The car's lights did not answer	車両のライトが応答しませんでした
+Original colour (as set in BMW's menu)	純正カラー（BMW メニューの設定）
+On in the car: one colour on all lights	点灯中：すべて同じ色
+On in the car: {0} lights	点灯中：{0} 灯
+All lights, bus	全ライト、バス
+No answer from the body module	ボディコントローラーから応答がありません
+The body module refused (	ボディコントローラーが拒否しました（
+
+# ストローブ、ライトショー、シーケンサー、ステルス
+Sequencer	シーケンサー
+Stealth	ステルス
+Light show	ライトショー
+Not available	利用できません
+Lamps: {0}	ライト：{0}
+· high beam channel {0}	・ハイビームのチャンネル：{0}
+· high beam not learned yet	・ハイビーム未学習
+Looking for the headlights' lamp control...	ヘッドライトの制御機能を検索中…
+Only for use on private property.	私有地でのみ使用してください。
+Flashing headlights on public roads is illegal and dangerous to other drivers.	公道でヘッドライトを点滅させることは違法で、他の運転者を危険にさらします。
+Only for use on private property, parked. Driving without headlights is illegal and dangerous.	私有地で停車中にのみ使用してください。ヘッドライトを消したまま走行することは違法で危険です。
+Lever start: On	レバーで開始：オン
+Lever start: Off	レバーで開始：オフ
+L R	L R
+L R Both	左 右 両側
+L Both R	左 両側 右
+Lights	ライト
+How long each flash is lit	1 回の点灯時間
+Stop	停止
+Learn high beam	ハイビームを学習
+Pattern	パターン
+Flashes a second (Max: about 5, as fast as the car takes them)	毎秒の点滅回数（最大：約 5 回。車両の応答速度による）
+Lever: start / stop	レバーで開始／停止
+{0} flashes	{0} 回点滅
+Hold {0}	{0} 長押し
+Start strobe	ストローブ開始
+Not with this car's body controller.	この車両のボディコントローラーでは使えません。
+Every outside light flashes in turn for 15 s: high beam,	車外灯が 15 秒間、順に点滅します。
+cornering, fog, indicators, brake, reverse and more.	ハイビーム、コーナリング灯、フォグ、ウインカー、ブレーキ灯、後退灯など。
+The headlights flash fully on and dark, left and right in	ヘッドライトの左右が交互に全点灯・全消灯します。
+turn, for 15 s.	継続時間は 15 秒です。
+Every lamp output flashes for 15 s, run by the body controller	すべてのライト出力が 15 秒間点滅します。
+itself (BDC_G11 and BDC_G05).	ボディコントローラー（BDC_G11／BDC_G05）が制御します。
+Ambient animation paused while this tab is open.	このタブを開いている間、車内照明のアニメーションは一時停止します。
+They carry on when you leave the Strobe tab.	［ストローブ］タブを閉じると再開します。
+Start show	ライトショー開始
+Sharp	短く点灯
+Even	均等
+Short gap	短い間隔
+One flash of {0} ms a side	片側につき {0} ms を 1 回点灯
+On {0} · dark {1} · on {2} ms a side	片側：点灯 {0} → 消灯 {1} → 点灯 {2} ms
+{0} flashes of {1} ms a side, {2} ms apart	片側 {0} 回、{1} ms 点灯、間隔 {2} ms
+{0}, then {1} dark	{0}、その後 {1} 消灯
+Front	車両前方
+Headlights dark	ヘッドライト消灯中
+Tap a cell to switch that light in that beat. Saved by itself.	セルを押すと、その拍のライトを切り替えます。変更は自動で保存します。
+Effect: {0}	効果：{0}
+Effect	効果
+Playing on the car	車両で再生中
+Preview	プレビュー
+Play	再生
+Parked only, 30 s at most a press.	停車中のみ。1 回につき最長 30 秒です。
+Stealth on	ステルス作動中
+Stealth preview	ステルスのプレビュー
+Stealth: headlights dark while parked	ステルス：停車中にヘッドライトを消灯
+Not possible on this car	この車両では利用できません
+Possible on this car	この車両で利用できます
+Headlight units: {0}	ヘッドライトユニット：{0}
+What goes dark	消灯するライト
+The front headlights: low beam, daytime lights and side lights inside them.	前方のヘッドライト内のロービーム、デイライト、車幅灯。
+What stays on	消灯しないライト
+Tail lights: the body controller's functions can only switch a lamp on, not off.	テールライト。ボディコントローラーは点灯のみ制御でき、消灯はできません。
+When it ends	終了条件
+Stop, after {0} min, or at once when the car moves or is locked and left.	手動で停止するか、{0} 分経過すると終了します。車両が動くか、施錠して離れると即時終了します。
+Afterwards	終了後
+The channels are written back as they were and the headlights are the car's again.	チャンネル設定を元に戻し、ヘッドライトは車両側の制御に戻ります。
+Back in {0}:{1}	復帰まで {0}:{1}
+Not now:	現在は利用不可：
+Start	開始
+Cornering left	左コーナリング灯
+Cornering right	右コーナリング灯
+Front fog	フロントフォグ
+Indicator left	左ウインカー
+Indicator right	右ウインカー
+Parking left	左パーキング灯
+Parking right	右パーキング灯
+Brake	ブレーキ灯
+Reverse	後退灯
+Rear fog	リアフォグ
+Welcome	ウェルカム
+Left right	左右交互
+Pulse	パルス
+Rear only	後方のみ
+Wave	ウェーブ
+Hazard style	ハザード風
+Wig-Wag	左右交互点滅
+Dual Flash	2 回点滅
+Chase	順送り
+Knight Rider	ナイトライダー
+Front-Rear Wave	前後ウェーブ
+All Flash	一斉点滅
+Alternating	交互点灯
+Heartbeat	鼓動
+Sparkle	スパークル
+
+# 車両からの応答、作動条件、停止理由
+Stopped by Stop all	一括停止により停止しました
+Switched on in the settings	設定で有効
+Someone in the car	車内に人がいる
+The car standing still (light show)	車両が停車中（ライトショー）
+The car standing still (sequence)	車両が停車中（シーケンサー）
+Stealth switched on in the settings	設定でステルスが有効
+The car standing still (Stealth)	車両が停車中（ステルス）
+switched on in the settings: no	設定で無効です
+someone in the car: no	車内に人がいません
+the car standing still (light show): no	ライトショーは停車中のみ使用できます
+the car standing still (sequence): no	シーケンサーは停車中のみ使用できます
+stealth switched on in the settings: no	設定でステルスが無効です
+the car standing still (stealth): no	ステルスは停車中のみ使用できます
+Controller detected, lamp control unverified	コントローラーを検出しましたが、ライト制御は未確認です
+body controller high beam	ボディコントローラーのハイビーム制御
+body controller light functions	ボディコントローラーのライト制御
+FLM01 headlights	FLM01 ヘッドライト
+FLE headlights	FLE ヘッドライト
+FLM02 headlights	FLM02 ヘッドライト
+FLM	FLM
+FLM2	FLM2
+FLE	FLE
+BDC	BDC
+BDC_G05	BDC_G05
+BDC_G11	BDC_G11
+BCP_SP21	BCP_SP21
+NRC {0}	NRC {0}
+no answer	応答なし
+no lamp control found	ライト制御が見つかりません
+no lamp control found yet	ライト制御がまだ見つかっていません
+no headlight or lamp output control found	ヘッドライトやライト出力の制御機能が見つかりません
+not with this car's body controller	この車両のボディコントローラーは非対応です
+not used on this car	この車両では使用しません
+not set up	未設定
+no headlight unit answered (Stealth needs LED headlights with their own unit)	ヘッドライトユニットから応答がありません。ステルスには専用ユニット付きの LED ヘッドライトが必要です。
+FLM02 headlights give a channel back after 2 s and take one channel a request, so they cannot be held dark	FLM02 は 2 秒でチャンネル制御が車両側に戻り、一度に 1 チャンネルしか操作できないため、消灯を維持できません。
+a sequence needs the body controller's light functions; this car has {0} (the Strobe tab's light show works there)	シーケンサーにはボディコントローラーのライト制御が必要です。この車両は {0} です（［ストローブ］タブのライトショーは使えます）。
+the high beam's channels are not known yet (Learn)	ハイビームのチャンネルが未学習です（［ハイビームを学習］）
+the lights rest {0} s more	あと {0} 秒間はライトを休ませてください
+the lights have flashed {0} min in the last {1} min	直近 {1} 分間のうち {0} 分間、ライトが点滅しました
+the strobe is running	ストローブが作動中です
+the show is running	ライトショーが作動中です
+the sequence is running	シーケンサーが作動中です
+the stealth is running	ステルスが作動中です
+Strobe not started: {0}	ストローブを開始できません：{0}
+Strobe starting...	ストローブを開始中…
+Strobe on	ストローブ作動中
+Strobe on · police	ストローブ作動中・ポリス
+Strobe on · both together	ストローブ作動中・左右同時
+Strobe on · left and right in turn	ストローブ作動中・左右交互
+Strobe: the headlights refused the diagnostic session	ヘッドライトが診断セッションを拒否しました
+Strobe: {0} refused the diagnostic session	{0} が診断セッションを拒否しました
+Strobe: no channel reading from the headlight {0}	ヘッドライト {0} のチャンネルを読み取れません
+Strobe: the headlights' lamp test did not answer	ヘッドライトの点灯テストに応答がありませんでした
+Strobe not started: the lamp test does not light the high beam's channels (Learn again)	ストローブを開始できません。点灯テストでハイビームが点灯しませんでした（再学習してください）。
+Strobe: refused ({0})	ストローブ：拒否されました（{0}）
+Strobe: the body controller refused the diagnostic session	ボディコントローラーが診断セッションを拒否しました
+Strobe not started: the headlights are hot ({0} °C)	ヘッドライトが高温のためストローブを開始できません（{0} °C）。
+Strobe stopped: the headlights got hot ({0} °C)	ヘッドライトが高温になったためストローブを停止しました（{0} °C）。
+Strobe stopped: {0}	ストローブを停止しました：{0}
+Strobe done ({0} s)	ストローブ終了（{0} 秒）
+Strobe stopped: refused ({0})	拒否されたためストローブを停止しました（{0}）。
+Strobe stopped: the high beams did not follow	ハイビームが指示どおりに作動しないためストローブを停止しました
+Strobe stopped: the high beams did not follow{0}	ハイビームが指示どおりに作動しないためストローブを停止しました{0}
+Strobe stopped	ストローブを停止しました
+Light show not started: {0}	ライトショーを開始できません：{0}
+Light show starting...	ライトショーを開始中…
+Light show: the headlights refused the diagnostic session	ライトショー：ヘッドライトが診断セッションを拒否しました
+Light show: no channel reading from the headlight {0}	ライトショー：ヘッドライト {0} のチャンネルを読み取れません
+Light show: the headlights' lamp test did not answer	ライトショー：ヘッドライトの点灯テストに応答がありませんでした
+Light show not started: the headlights are hot ({0} °C)	ヘッドライトが高温のためライトショーを開始できません（{0} °C）。
+Light show stopped: {0}	ライトショーを停止しました：{0}
+Light show stopped: refused ({0})	拒否されたためライトショーを停止しました（{0}）。
+Light show: the body controller refused the diagnostic session	ライトショー：ボディコントローラーが診断セッションを拒否しました
+Light show: the body controller refused ({0})	ボディコントローラーがライトショーを拒否しました（{0}）。
+Light show on	ライトショー作動中
+Light show stopped	ライトショーを停止しました
+Light show done	ライトショーが終了しました
+Light show done ({0} s)	ライトショー終了（{0} 秒）
+Sequence not started: {0}	シーケンサーを開始できません：{0}
+Sequence starting...	シーケンサーを開始中…
+Sequence: the body controller refused the diagnostic session	シーケンサー：ボディコントローラーが診断セッションを拒否しました
+Sequence on	シーケンサー作動中
+Sequence stopped: {0}	シーケンサーを停止しました：{0}
+Sequence done ({0} s at most)	シーケンサー終了（最長 {0} 秒）
+Sequence stopped: refused ({0})	拒否されたためシーケンサーを停止しました（{0}）。
+Sequence stopped	シーケンサーを停止しました
+Sequence done	シーケンサーが終了しました
+Stealth not started: {0}	ステルスを開始できません：{0}
+Stealth starting...	ステルスを開始中…
+Stealth: the headlights refused the diagnostic session	ステルス：ヘッドライトが診断セッションを拒否しました
+Stealth: no channel reading from the headlight {0}	ステルス：ヘッドライト {0} のチャンネルを読み取れません
+Stealth stopped: refused ({0})	拒否されたためステルスを停止しました（{0}）。
+Stealth on: headlights dark	ステルス作動中：ヘッドライト消灯
+Stealth stopped: {0}	ステルスを停止しました：{0}
+Stealth done ({0} min)	ステルス終了（{0} 分）
+Stealth stopped	ステルスを停止しました
+Learning: switch the high beam on with the stalk now ({0} s)	学習中：レバーでハイビームを点灯してください（{0} 秒以内）。
+High beam learned: channel {0}. Switch it off again.	ハイビームのチャンネル {0} を学習しました。ハイビームを消灯してください。
+Learn: no channel reading from the headlight	学習できません。ヘッドライトのチャンネルを読み取れませんでした。
+Learn stopped	学習を停止しました
+Learn: no high beam seen (was it on already?)	ハイビームの点灯を検出できませんでした（すでに点灯していませんか？）。
+
+# 照明位置名
+Driver	運転席
+Passenger	助手席
+Light	ライト
+driver front	運転席側前方
+driver rear	運転席側後方
+passenger front	助手席側前方
+passenger rear	助手席側後方
+Footwell driver front	運転席前方の足元
+Footwell driver rear	運転席側後席の足元
+Footwell passenger front	助手席前方の足元
+Footwell passenger rear	助手席側後席の足元
+Driver front door line	運転席側前ドアのライン
+Driver front door decor	運転席側前ドアの装飾
+Driver front door handle	運転席側前ドアのハンドル
+Driver front door pocket	運転席側前ドアのポケット
+Driver rear door line	運転席側後ドアのライン
+Driver rear door decor	運転席側後ドアの装飾
+Driver rear door handle	運転席側後ドアのハンドル
+Driver rear door pocket	運転席側後ドアのポケット
+Passenger front door line	助手席側前ドアのライン
+Passenger front door decor	助手席側前ドアの装飾
+Passenger front door handle	助手席側前ドアのハンドル
+Passenger front door pocket	助手席側前ドアのポケット
+Passenger rear door line	助手席側後ドアのライン
+Passenger rear door decor	助手席側後ドアの装飾
+Passenger rear door handle	助手席側後ドアのハンドル
+Passenger rear door pocket	助手席側後ドアのポケット
+Dash line driver	運転席側ダッシュボードのライン
+Dash decor driver	運転席側ダッシュボードの装飾
+Dash line centre	中央ダッシュボードのライン
+Dash decor centre	中央ダッシュボードの装飾
+Dash line passenger	助手席側ダッシュボードのライン
+Dash decor passenger	助手席側ダッシュボードの装飾
+B-pillar driver	運転席側 B ピラー
+B-pillar passenger	助手席側 B ピラー
+Driver seat back	運転席シートの背面
+Passenger seat back	助手席シートの背面
+Centre stack tray	センタースタックのトレイ
+Console tray	コンソールトレイ
+Gear selector left	シフトレバー左側
+Gear selector right	シフトレバー右側
+Console line driver front	運転席側コンソール前方のライン
+Console line driver rear	運転席側コンソール後方のライン
+Console line passenger front	助手席側コンソール前方のライン
+Console line passenger rear	助手席側コンソール後方のライン
+Console decor driver front	運転席側コンソール前方の装飾
+Console decor driver rear	運転席側コンソール後方の装飾
+Console decor passenger front	助手席側コンソール前方の装飾
+Console decor passenger rear	助手席側コンソール後方の装飾
+Console backlit decor	コンソールのバックライト装飾
+Sunroof front left	サンルーフ前部・左
+Sunroof front left rear	サンルーフ前部・左後方
+Sunroof front right	サンルーフ前部・右
+Sunroof front right rear	サンルーフ前部・右後方
+Sunroof rear left	サンルーフ後部・左
+Sunroof rear left rear	サンルーフ後部・左後方
+Sunroof rear right	サンルーフ後部・右
+Sunroof rear right rear	サンルーフ後部・右後方
+Light blade left	左ライトブレード
+Light blade right	右ライトブレード
+Cupholder front	前席カップホルダー
+Cupholder rear	後席カップホルダー
+
+# キット共通：設定、セーフモード、停止、QR ログ
+On	オン
+Off	オフ
+(default)	（既定）
+Back	戻る
+Close	閉じる
+Confirm	確認
+More	その他
+Version	バージョン
+Version {0}	バージョン {0}
+Safe mode	セーフモード
+Try normal start again	通常起動を再試行
+Safe mode: Try normal start again	セーフモード：通常起動を再試行
+Starting normally ...	通常モードで起動中…
+Press again: reset all settings	もう一度押すとすべての設定を初期化
+Reset settings to defaults	設定を初期化
+Press again within 5 s to reset. Your settings now are kept in Settings history.	5 秒以内にもう一度押すと初期化します。現在の設定は設定履歴に残ります。
+Settings reset to defaults ({0} changed; the old ones are in Settings history). Now Try normal start again.	設定を初期化しました（変更：{0} 件）。以前の設定は設定履歴にあります。［通常起動を再試行］を押してください。
+The app	アプリ
+{0} failed to start {1} times in a row, so it started with the basics only.	{0} は起動に {1} 回連続で失敗したため、必要最小限の機能で起動しました。
+WHERE IT FAILED	停止した段階
+WHEN	発生時刻
+A SETTING IT NAMES	関連する設定
+THE ERROR	エラー内容
+WHAT YOU CAN DO	対処方法
+while starting	起動中
+in its background work	バックグラウンド処理中
+drawing its first screen	最初の画面を表示中
+soon after starting	起動直後
+not known	不明
+none	なし
+none was caught (it stopped or hung)	エラーを記録できませんでした（停止または応答なし）。
+Nothing runs in the background now, and your saved settings are untouched until you choose.	バックグラウンド処理は停止中です。操作するまで保存済みの設定は変わりません。
+Settings history	設定履歴
+You	手動
+Went back	以前の設定に復元
+Reset to defaults	初期化
+Safe mode reset	セーフモードで初期化
+Only my changes	手動で変更した項目のみ
+Press again to go back	もう一度押すと復元
+Go back to before this	この変更の前に戻す
+The last {0} changes, newest first. Going back is kept here too, so it can be undone.	直近 {0} 件の変更を新しい順に表示します。設定を戻した操作も記録され、後から取り消せます。
+No changes yet. Every change to a setting is kept here, with what it was before.	変更履歴はありません。設定を変えると、変更前の値もここに記録します。
+Back to how it was before that change ({0} setting). This is at the top now, so it can be undone.	変更前の設定に戻しました（{0} 件）。先頭の履歴からこの操作を取り消せます。
+Back to how it was before that change ({0} settings). This is at the top now, so it can be undone.	変更前の設定に戻しました（{0} 件）。先頭の履歴からこの操作を取り消せます。
+Nothing to change: the settings are already like that.	すでに同じ設定になっているため、変更はありません。
+{0} changes kept	保存済み：{0} 件
+{0} (+{1} more)	{0}（他 {1} 件）
+Stop all	一括停止
+STOPPED BY STOP ALL	一括停止中
+STOPPED BY STOP ALL  (from {0})	一括停止中（{0} から操作）
+On (from {0}): press to resume	停止中（{0} から操作）。押すと再開
+Press again to stop every app	もう一度押すと全アプリを停止
+Stops every app's work on the car	全アプリの車両への操作を停止します
+Nothing is sent to the car.  Tap here to resume	車両には何も送信しません。ここを押すと再開します。
+QR log	QR ログ
+Log as QR	ログを QR コードで表示
+The app's log as codes to photograph	アプリのログを撮影用の QR コードで表示
+Large	大
+Medium	中
+Small	小
+Previous	前へ
+Next	次へ
+Refresh	更新
+Size: {0}	サイズ：{0}
+Page {0} of {1}	{0} ／ {1} ページ
+Take a photo of every page and add	すべてのページを撮影し、
+the photos to your issue on GitHub.	GitHub の Issue に写真を添付してください。
+The newest lines are on page 1.	最新のログは 1 ページ目にあります。
+Small: more text per code, hold the phone steady.	小：1 つのコードに多くのログを収録。スマートフォンを動かさず撮影してください。
+Large: easiest to scan, more pages.	大：読み取りやすくなりますが、ページ数が増えます。
+Too hard to scan? Try Size: Large.	読み取れないときは、サイズを［大］にしてください。
+(the log is empty)	（ログは空です）
+(nothing to show)	（表示する内容がありません）
+({0} more lines not shown)	（ほか {0} 行は非表示）
+This trip	今回の走行
+since {0}	{0} から
+up	上
+down	下
+centre	中央
+Peak	ピーク
+Tyres	タイヤ
+Accel	加速
+Brake pedal	ブレーキペダル
+
+# レバー操作の説明（回数と長押し時間の全組み合わせ）
+Lever start: flash the high beam 2 times quickly while parked to start it. Hold the stalk on 0.5 s to stop it.	停車中にハイビームを素早く 2 回点滅させると開始。レバーを 0.5 秒間保持すると停止します。
+Lever start: flash the high beam 2 times quickly while parked to start it. Hold the stalk on 1 s to stop it.	停車中にハイビームを素早く 2 回点滅させると開始。レバーを 1 秒間保持すると停止します。
+Lever start: flash the high beam 2 times quickly while parked to start it. Hold the stalk on 2 s to stop it.	停車中にハイビームを素早く 2 回点滅させると開始。レバーを 2 秒間保持すると停止します。
+Lever start: flash the high beam 3 times quickly while parked to start it. Hold the stalk on 0.5 s to stop it.	停車中にハイビームを素早く 3 回点滅させると開始。レバーを 0.5 秒間保持すると停止します。
+Lever start: flash the high beam 3 times quickly while parked to start it. Hold the stalk on 1 s to stop it.	停車中にハイビームを素早く 3 回点滅させると開始。レバーを 1 秒間保持すると停止します。
+Lever start: flash the high beam 3 times quickly while parked to start it. Hold the stalk on 2 s to stop it.	停車中にハイビームを素早く 3 回点滅させると開始。レバーを 2 秒間保持すると停止します。
+Lever start: flash the high beam 4 times quickly while parked to start it. Hold the stalk on 0.5 s to stop it.	停車中にハイビームを素早く 4 回点滅させると開始。レバーを 0.5 秒間保持すると停止します。
+Lever start: flash the high beam 4 times quickly while parked to start it. Hold the stalk on 1 s to stop it.	停車中にハイビームを素早く 4 回点滅させると開始。レバーを 1 秒間保持すると停止します。
+Lever start: flash the high beam 4 times quickly while parked to start it. Hold the stalk on 2 s to stop it.	停車中にハイビームを素早く 4 回点滅させると開始。レバーを 2 秒間保持すると停止します。
+Lever start: flash the high beam 5 times quickly while parked to start it. Hold the stalk on 0.5 s to stop it.	停車中にハイビームを素早く 5 回点滅させると開始。レバーを 0.5 秒間保持すると停止します。
+Lever start: flash the high beam 5 times quickly while parked to start it. Hold the stalk on 1 s to stop it.	停車中にハイビームを素早く 5 回点滅させると開始。レバーを 1 秒間保持すると停止します。
+Lever start: flash the high beam 5 times quickly while parked to start it. Hold the stalk on 2 s to stop it.	停車中にハイビームを素早く 5 回点滅させると開始。レバーを 2 秒間保持すると停止します。
+
+# 組み立て表示（差し込み番号は原文と同じ）
+{0} will look	{0} の変更イメージ
+Upper: {0}, {1}%	上側：{0}、{1}%
+Lower: {0}, {1}%	下側：{0}、{1}%
+Upper: {0}	上側：{0}
+Lower: {0}	下側：{0}
+{0} flash	{0} 回点滅
+Lamps: {0} · high beam channel {1}	ライト：{0}・ハイビームのチャンネル：{1}
+Lamps: {0} · high beam not learned yet	ライト：{0}・ハイビーム未学習
+Sequence: {0}, {1} ms a beat	シーケンス：{0}・1 拍 {1} ms
+Not now: {0}	現在は利用不可：{0}
+The body module refused ({0})	ボディコントローラーが拒否しました（{0}）。
+the lights have flashed {0} min in the last {1} min; rest {2} min	直近 {1} 分間のうち {0} 分間、ライトが点滅しました。あと {2} 分間はライトを休ませてください。
+since	開始：
+Sport Plus and Sport Individual	Sport Plus、Sport Individual
+Hold 0.5 s	0.5 秒長押し
+Hold 1 s	1 秒長押し
+Hold 2 s	2 秒長押し
+month|months	か月
+item|items	件
+change|changes	件
+SAFE MODE	セーフモード
+-- g	-- g
+est.	推定

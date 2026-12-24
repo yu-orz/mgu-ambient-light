@@ -35,7 +35,7 @@ const Presets = require('./presets');
 const { drawSequencer, drawStealth } = require('./seqview');
 const { Lever, Beams, leverLog, pullsOf, holdOf, HOLDS } = require('./lever');
 const Parked = require('./kit/parked');
-const { t: translate } = require('./kit/i18n');
+const { t: translate, getLanguage, wrapJapanese } = require('./kit/i18n');
 const { legendMark } = require('./cabin');
 const { drawCarView, MAX_PITCH, MAX_ROLL } = require('./carview');
 const { sample } = require('./lin');
@@ -384,6 +384,7 @@ const nearest = (rgb) => {
     QUICK.forEach((q) => { if (q[0] === 'White') return; const e = Math.abs(((S.hueOf(q[1]) - h + 540) % 360) - 180); if (e < d) { d = e; best = q; } });
     return best[0];
 };
+const colourName = (rgb) => getLanguage() === 'ja' ? translate(nearest(rgb)) : nearest(rgb);
 const textOn = (rgb) => (rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11 > 150 ? '#101010' : '#ffffff');
 
 mgu.run({
@@ -441,9 +442,10 @@ mgu.run({
             const head = cv.textWidth(translate('Another ambient app is running'), 22, { font: 'bold', literal: true }) <= w
                 ? 'Another ambient app is running' : 'Another ambient app';
             cv.text(head, x, y, 22, t.crit, { font: 'bold' });
-            const lines = [];
+            const text = translate(COMFORT_WARNING), lines = getLanguage() === 'ja'
+                ? wrapJapanese(text, w, (line) => cv.textWidth(line, 18, { literal: true })) : [];
             // translated whole before wrapping, so a localized build wraps its own sentence
-            translate(COMFORT_WARNING).split(' ').forEach((word) => {
+            if (getLanguage() !== 'ja') text.split(' ').forEach((word) => {
                 const last = lines.length - 1, joined = last >= 0 ? lines[last] + ' ' + word : word;
                 if (last >= 0 && cv.textWidth(joined, 18, { literal: true }) <= w) lines[last] = joined; else lines.push(word);
             });
@@ -580,7 +582,7 @@ mgu.run({
                 const name = m === 'sportPlus' && ambient.settings && ambient.settings.get('carKind') === 'hybrid' ? 'Sport Plus / XtraBoost' : MODE_NAMES[m];
                 cv.text(name, 60, y + 34 - dy, name.length > 18 ? 22 : 28, t.text, { font: 'bold' });
                 const orig = control.modeOriginal(m), sub = m === 'sportPlus' || m === 'sportInd';
-                if (ml) { cv.roundRect(320, y + 6 - (dy ? 3 : 0), 38, Math.min(38, bh - 6), 9, ml.upper.rgb); cv.text(nearest(ml.upper.rgb) + (ml.kind !== 'solid' ? ', ' + S.NAMES[ml.kind] : ''), 374, y + 33 - dy, 22, t.text); }
+                if (ml) { cv.roundRect(320, y + 6 - (dy ? 3 : 0), 38, Math.min(38, bh - 6), 9, ml.upper.rgb); cv.text(colourName(ml.upper.rgb) + (ml.kind !== 'solid' ? ', ' + S.NAMES[ml.kind] : ''), 374, y + 33 - dy, 22, t.text); }
                 else cv.text(orig ? 'BMW\'s original colour' : sub ? 'Sport\'s colour' : m === 'm1' || m === 'm2' ? 'The driving mode\'s colour' : 'The Colour tab\'s colour', 320, y + 33 - dy, 22, t.dim);
                 // any colour: the Colour and Animations tabs change this mode's look
                 G.button(cv, t, 760, y + 1, 250, bh, 'Choose colour', () => { editing = m; page = 0; return redraw(); }, { primary: !!ml, key: m + '-any' });
@@ -618,7 +620,8 @@ mgu.run({
                 }
                 cv.roundRect(x + 24, y + 24, 120, 66, 14, f.upper.rgb);
                 cv.roundRect(x + 24, y + 98, 120, 66, 14, f.lower.rgb);
-                cv.text(nearest(f.upper.rgb) + (nearest(f.lower.rgb) !== nearest(f.upper.rgb) ? ' / ' + nearest(f.lower.rgb) : ''), x + 166, y + 60, 26, t.text, { font: 'bold' });
+                const upper = colourName(f.upper.rgb), lower = colourName(f.lower.rgb);
+                cv.text(upper + (lower !== upper ? ' / ' + lower : ''), x + 166, y + 60, 26, t.text, { font: 'bold' });
                 cv.text(S.NAMES[f.kind] + ', ' + f.upper.bright + '%', x + 166, y + 94, 20, t.dim);
                 if (cv.target) cv.target(x, y, 340, 190, () => { control.useFav(i); return redraw(); }, 'fav-' + i);
                 G.button(cv, t, x + 360, y + 130, 116, 44, 'Delete', () => { control.dropFav(i); return redraw(); }, { key: 'del-' + i, confirm: true });
@@ -741,7 +744,11 @@ mgu.run({
                 : strobe && strobe.head ? ['The headlights flash fully on and dark, left and right in', 'turn, for 15 s.']
                 : ['Every lamp output flashes for 15 s, run by the body controller', 'itself (BDC_G11 and BDC_G05).']).forEach((l, i) => cv.text(l, 796, 112 + i * 26, 18, t.dim));
             cv.text('Only for use on private property.', 796, 190, 20, t.warn, { font: 'bold' });
-            ['Flashing headlights on public roads is illegal and dangerous', 'to other drivers.'].forEach((l, i) => cv.text(l, 796, 220 + i * 26, 18, t.text));
+            const roadWarning = getLanguage() === 'ja'
+                ? wrapJapanese(translate('Flashing headlights on public roads is illegal and dangerous to other drivers.'), 760,
+                    (line) => cv.textWidth(line, 18, { literal: true }))
+                : ['Flashing headlights on public roads is illegal and dangerous', 'to other drivers.'];
+            roadWarning.forEach((l, i) => cv.text(l, 796, 220 + i * 26, 18, t.text));
             if (paused) {
                 cv.text('Ambient animation paused while this tab is open.', 796, 300, 20, t.warn, { font: 'bold' });
                 cv.text('They carry on when you leave the Strobe tab.', 796, 326, 18, t.dim);

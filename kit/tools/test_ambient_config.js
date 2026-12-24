@@ -1,10 +1,10 @@
 'use strict';
-// Ambient config (apps/ambient_config/ambient.js): the colour by driving mode, the driver's own colour back on
+// Ambient config (apps/ambient_config_ja/ambient.js): the colour by driving mode, the driver's own colour back on
 // "Leave as is", a colour chosen in BMW's menu kept as the driver's own, one write at a time with a gap, nothing
 // written for a colour the car shows already, and the set struct naming only the slot.
 //   node kit/tools/test_ambient_config.js
 const path = require('path');
-const { Ambient, modeOf, slotOf, request } = require(path.join(__dirname, '..', '..', 'apps', 'ambient_config', 'ambient'));
+const { Ambient, modeOf, slotOf, request } = require(path.join(__dirname, '..', '..', 'apps', 'ambient_config_ja', 'ambient'));
 
 let fails = 0, checks = 0;
 const ok = (c, msg) => { checks++; if (!c) { fails++; console.log('FAIL ' + msg); } };
@@ -236,7 +236,7 @@ const tick = () => new Promise((res) => setImmediate(res));
     }
     // the turn signals as a head unit gives them shortened (#330, a G80 on iDrive 8): the side from the stalk's field
     {
-        const src = require('fs').readFileSync(require('path').join(__dirname, '../../apps/ambient_config/main.js'), 'utf8');
+        const src = require('fs').readFileSync(require('path').join(__dirname, '../../apps/ambient_config_ja/main.js'), 'utf8');
         const turnOf = new Function(src.slice(src.indexOf('const TURN = '), src.indexOf('/* The doors')) + '; return turnOf;')();
         const T = (a, c) => turnOf({ activeFunctionIndicateDirection: a, controlIndicateDirection: c });
         ok(T('DAUERBLINKEN_LINKS') === 'left' && T(8) === 'right' && T('WARNBLINKEN_MANUELL') === 'both' && T('BLINKEN_AUS') === null, 'the full names and numbers as before');
@@ -284,7 +284,7 @@ const tick = () => new Promise((res) => setImmediate(res));
         const m6 = (d) => subs6['de.bmw.infotainment.misc.MDrive'].controlDisplayMSystemsMDrive({ controlDisplayMSystemsDisclaimerMDrive: d });
         subs6['de.bmw.infotainment.drivingexcitement.FES'].statusFESVehicleDynamicSwitchHMI({ actualValueModeDrivingExperience: 'COMFORT' });
         ok(f.mActive() === null && f.modes().indexOf('m1') < 0, 'M1 / M2: no rows until the car has said one is on');
-        const { Control } = require(path.join(__dirname, '..', '..', 'apps', 'ambient_config', 'control.js'));
+        const { Control } = require(path.join(__dirname, '..', '..', 'apps', 'ambient_config_ja', 'control.js'));
         const shown = [], c6 = new Control({ settings: set6, lights: { show: (l) => shown.push(l), on() {}, giveBack() {}, set() {} }, ambient: f, log });
         const RED = { kind: 'solid', upper: { rgb: [255, 0, 0], bright: 50 }, lower: { rgb: [255, 0, 0], bright: 50 } };
         c6.apply = () => {}; c6._show = () => {}; c6.start();

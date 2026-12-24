@@ -50,14 +50,18 @@ for manifest in sorted((root / 'apps').glob('*/app.json')):
         spec = localize_spec(original, language)
         assert not any(s['key'] == 'language' for s in spec['settings']), (manifest, language)
         if language == 'en':
-            assert spec == original, 'English must remain the unmodified default package'
+            expected = dict(original)
+            if original['id'] == 'ambient_config_ja':
+                expected['version'] += '-en.1'  # English is explicit for the Japanese edition.
+            assert spec == expected, 'English must not translate source text'
         for key in ('id', 'signals', 'config', 'assets'):
             assert original.get(key) == spec.get(key), (manifest, key)
         assert len(original['settings']) == len(spec['settings'])
         for a, b in zip(original['settings'], spec['settings']):
             assert a['key'] == b['key'] and a['default'] == b['default']
             assert [o[0] for o in a.get('options', [])] == [o[0] for o in b.get('options', [])]
-        suffix = '' if language == 'en' else '-' + language.lower().replace('-', '.') + '.' + str(revisions[language])
+        suffix = '' if language == 'en' and original['id'] != 'ambient_config_ja' else (
+            '-' + language.lower().replace('-', '.') + '.' + str(revisions.get(language, 1)))
         assert spec['version'] == original['version'] + suffix, (manifest, language, spec['version'])
         _, ui, strings, _ = build.build_ui(copy.deepcopy(spec), language)
         unicode_resources(ui, strings, language)
