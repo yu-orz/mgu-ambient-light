@@ -4,7 +4,7 @@
 
 BMW のヘッドユニット（iDrive 7 / iDrive 8）で動きます。アプリ ID は `ambient_config_ja`、バージョンは 2.8.33 です。表示は最初から日本語です。このリポジトリ `yu-orz/mgu-ambient-light` は非公開で、MGU Store のソースとして使います。出すアプリはこの 1 つだけです。MGU Store は、ヘッドユニット上でアプリを入れたり更新したりするアプリストアです（[robertnisipeanu/mgu-store](https://github.com/robertnisipeanu/mgu-store)）。
 
-色と明るさは、車内全体、上側ライト、下側ライトのそれぞれに設定します。アニメーションは 5 種類です。走行モードごとに見た目を決められ、よく使う見た目を 6 件までお気に入りに保存できます。アプリはヘッドユニットの起動とともに自動で動くので、閉じていても走行モードの色は働きます。車をロックして離れると、ライトは車のものに戻ります。機能の詳しい説明は、上流の README（英語）の [The apps](README.en.md#1-the-apps) にある Ambient config の行にあります。
+色と明るさは、車内全体、上側ライト、下側ライトのそれぞれに設定できます。アニメーションは 5 種類です。走行モードごとに見た目を設定し、お気に入りを 6 件まで保存できます。設計上はヘッドユニットの起動時から動き、画面を閉じても走行モードに合わせて車内の色を切り替えます。施錠して車を離れたあとの純正色への復帰を含め、実車での挙動は未確認です。
 
 元にしたのは [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps)（コミット `22643d8`）です。ライセンスは上流と同じ MIT です（[ライセンスとクレジット](#ライセンスとクレジット)）。
 
@@ -12,13 +12,13 @@ BMW のヘッドユニット（iDrive 7 / iDrive 8）で動きます。アプリ
 > **これは非公式の趣味のプロジェクトで、BMW とは関係ありません。** BMW AG の承認もサポートも受けていません。ヘッドユニットにカスタムアプリを入れる行為を含めて、利用は自己責任です。操作は車を停めてから行い、走行中は画面を見ないでください。
 
 > [!IMPORTANT]
-> **この日本語版は、車ではまだ何も確認していません。** パソコンで確認できたのは、ビルド、テスト、パッケージの中身までです。インストールしたあとは、[車での確認チェックリスト](#車での確認チェックリスト)の順に確かめてください。
+> **実車未確認のため、配布は保留しています。** この README で扱うのは車内照明とオフラインでの日本語表示です。車両に影響するその他の機能も未検証で、操作手順は扱いません。
 
 上流の README（上流リポジトリの全アプリの説明）: [English](README.en.md) · [中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Русский](README.ru.md) · [한국어](README.ko.md) · [Español](README.es.md)
 
 ## 上流との違い
 
-アプリの動きは上流のままです。変えたのは、ID と日本語で表示するための部分だけです。
+照明制御は上流を引き継いでいます。主な変更はアプリの識別子、日本語表示、ビルド時の言語選択とパッケージ構成です。
 
 | 項目 | 上流 `ambient_config` | 日本語版 `ambient_config_ja` |
 |---|---|---|
@@ -29,12 +29,12 @@ BMW のヘッドユニット（iDrive 7 / iDrive 8）で動きます。アプリ
 | 表示言語 | 英語。ヘッドユニットの言語が簡体中文のときは簡体中文 | 日本語に固定。ヘッドユニットの言語には従わない |
 | 文言 | 英語と簡体中文 | `kit/runtime/locales/ja.json`（537 項目。元は `ja.tsv`） |
 | 車のアプリメニューと設定画面の文言 | ヘッドユニットの言語に従う（英語か簡体中文） | 日本語。33 言語分の文字列テーブルすべてに日本語を入れている |
-| 文字の形 | Noto Sans SC から作ったアトラス | Noto Sans CJK JP Regular 2.004 から作ったアトラス 1 枚（59 px、字形 656 個、1024 × 2012） |
+| 文字の形 | Noto Sans SC から作ったアトラス | Noto Sans CJK JP Medium 2.004 から作ったアトラス 1 枚（59 px、字形 656 個、1024 × 2025）。同梱アトラスは合計 5201 行 |
 | 翻訳のクレジット | なし | 設定画面に「日本語版」の行。画面の隅には何も描かない |
 
 アプリのフォルダーは 16 ファイルあります。上流から変わったのは 2 ファイルです。
 
-- `app.json`: ID、`loggingId`、日本語のタイトルと説明を変えました。
+- `app.json`: ID、`loggingId`、日本語のタイトルと説明、ビルド時の既定言語を指定します。
 - `main.js`: 色名を日本語で表示する処理と、日本語の文を折り返す処理を加えました。
 
 残りの 14 ファイルは上流と同じです。33 項目ある設定のキーと既定値、車から読む信号、車への書き込みも上流のままです。
@@ -44,13 +44,13 @@ BMW のヘッドユニット（iDrive 7 / iDrive 8）で動きます。アプリ
 - `kit/runtime/i18n.js`、`kit/runtime/kitpages.js`
 - `kit/tools/` の `build.py`、`localize.py`、`sync_locales.py`、`make_kit.py`、`locale-revisions.json`
 
-`kit/tools/localize.py` の `DEFAULT_LANGUAGES` が `{'ambient_config_ja': 'ja'}` です。そのため、このアプリは `--language` を付けなくても日本語でビルドされます。
+`app.json` の `language: "ja"` により、`--language` を省略すると日本語でビルドされます。Store が ID の重複を避けるためにフォルダー名と ID を変えても、日本語の指定は残ります。
 
 ほかの 14 アプリ（`apps/` 以下）と `docs/` は上流のままです。日本語化はしていません。`mgu-repo.json` に出すのは日本語版だけです。
 
-## 車へのインストール
+## 配布承認後の Store 構成
 
-画面の名前は、MGU Store の日本語 UI のものです。
+以下は、レビュー済みのコミットが配布承認を得て非公開の `main` に反映されたあとの構成です。現時点では配布を保留しています。未レビューの `HEAD` から実車へインストールしないでください。
 
 ### 前提
 
@@ -68,10 +68,8 @@ BMW のヘッドユニット（iDrive 7 / iDrive 8）で動きます。アプリ
    - Resource owner は `yu-orz` にします。
    - Repository access は「Only select repositories」にして、`mgu-ambient-light` だけを選びます。
    - Permissions は Contents を Read-only にします。
-   - 有効期限は任意です。MGU Store の README は、切れないように No expiration を選ぶよう勧めています。
 2. 車の Store で「設定」→「アカウント」→「トークンを追加」から入力します。
    - スマホから入力するときは、「設定」→「スマホからアクセス」をオンにし、車のホットスポットにつないだスマホで QR コードを読みます。
-   - パソコンからは、MGU Store のクローンで `node mgu-install.js token --identity <key>` です。`<key>` は車の root の SSH 秘密鍵です。
 
 「GitHub でサインイン」でも読めます。その場合は mgu-store の GitHub App をリポジトリにインストールしておきます。
 
@@ -109,7 +107,7 @@ iDrive 8 では、インストールと削除はヘッドユニットの次回�
 
 ## 車での確認チェックリスト
 
-2026-12-24 時点では、すべて未確認です。初めてインストールしたあと、停車中に上から順に確かめてください。確かめられたら「状態」を書き換えてください。
+すべて未確認です。承認後に停車中に確認する項目です。結果にはコミット、ID7 / ID8、アプリと依存ツールの版を添え、ホストの検証結果とは分けて記録します。
 
 | # | 確認すること | よい状態 | 状態 |
 |---|---|---|---|
@@ -124,28 +122,13 @@ iDrive 8 では、インストールと削除はヘッドユニットの次回�
 | 9 | 走行モード | 走行モードごとの色が、アプリを閉じていても切り替わる | 未確認 |
 | 10 | 純正カラー | 「純正カラー」で BMW 純正の色に戻る | 未確認 |
 | 11 | 再起動後 | ヘッドユニットを再起動しても、設定した色と走行モードの色が残る | 未確認 |
-| 12 | 私有地で使う機能 | ストローブの設定をオンにすると、ストローブとシーケンサーのタブが出る。ステルスの設定もオンにすると、ステルスのタブが出る。注意書きが日本語で読める。点滅させる必要はありません | 未確認 |
 
 ## 既知の制限と警告
-
-### 私有地で使う機能
-
-ストローブ（Strobe）、シーケンサー（Sequencer）、ステルス（Stealth）は、私有地で使うための機能です。上流の注意がそのまま当てはまります。
-
-- 3 つとも既定ではオフです。設定の「ハイビームのストローブとライトショー（私有地でのみ使用可）」をオンにするまで、ストローブとシーケンサーのタブは現れません。ステルスは「ステルス：停車中にヘッドライトを消灯（私有地でのみ使用可）」もオンにすると現れます。
-- **公道でヘッドライトを点滅させることは違法で、他の運転者を危険にさらします。**
-- **ステルスは停車中にのみ使えます。ヘッドライトを消したまま走行することは違法で危険です。**
-
-アプリのストローブのタブには「私有地でのみ使用してください。」と表示されます。
 
 ### アンビエントライトを操作するアプリを 2 つ入れないこと
 
 - 上流版 `ambient_config` と日本語版 `ambient_config_ja` は ID が違うので、両方を入れられます。しかし、どちらも自動で動いて同じライトに書き込みます。上流版は削除してください（[上流版をどうするか](#2-上流版をどうするか)）。
 - IterioDev の Comfort ツール（Ambient Light アプリの背後で動くサービス）が自分の色でライトを書き込んでいる間は、このアプリはライトに何も書きません。カラーとアニメーションのタブに「別の照明アプリが動作中」と赤く表示します。Comfort 側の色をオフにするか、Comfort を削除してください。これは上流の動作です。
-
-### 上流の既知の制限
-
-上流の既知の制限とトラブルシューティングは、上流の README（英語）の [Known limits](README.en.md#9-known-limits) と [Troubleshooting and gotchas](README.en.md#8-troubleshooting-and-gotchas) にあります。日本語版も同じです。
 
 ### 未確認のこと
 
@@ -156,27 +139,27 @@ iDrive 8 では、インストールと削除はヘッドユニットの次回�
 
 ## パソコンでのビルドとテスト
 
-Linux、Node.js 24.19.0、Python 3.12.16 で確認しています。2026-12-24 に、この節のビルドとテストのコマンドはすべて通りました。
+確認環境は Linux、Node.js 24.19.0、Python 3.12.16 です。日本語のテストでは翻訳・字形・パッケージ・描画を確認します。車内照明のテストは模擬データを使うため、いずれも実車の挙動を確かめるものではありません。
 
 ```sh
-# ビルド（oap-sdk/ が要ります。下記）
-python3.12 kit/tools/build.py ambient_config_ja                  # 日本語 -> dist/ambient_config_ja@2.8.33.tgz と .mgu
-python3.12 kit/tools/build.py ambient_config_ja --language en    # 英語 -> dist/ambient_config_ja@2.8.33-en.1.tgz
-python3.12 kit/tools/build.py ambient_config_ja --preview-only   # SDK 不要。プレビュー用で、インストールは不可
+(
+  set -e
+  # 通常ビルドには下記の oap-sdk スタブが必要
+  python3.12 kit/tools/build.py ambient_config_ja
+  python3.12 kit/tools/build.py ambient_config_ja --language en
+  python3.12 kit/tools/test_ja.py
+  MGU_TEST_PYTHON=python3.12 node kit/tools/test_ja.js
+  node kit/tools/test_ambient_config.js
 
-# パソコンで描いて PNG を出す（preview/ に出ます）
-node kit/tools/preview.js dist/ambient_config_ja wait=8 render
-
-# テスト
-python3.12 kit/tools/test_ja.py            # カタログ、字形、パッケージの中身
-node kit/tools/test_ja.js                  # 実行時の日本語表示
-node kit/tools/test_ambient_config.js      # アプリ本体
-for t in kit/tools/test_ambient_*.js; do node "$t"; done   # ほかの test_ambient_*.js も含む
+  # SDK 不要のプレビュー。PNG は preview/ に出る
+  python3.12 kit/tools/build.py ambient_config_ja --preview-only
+  node kit/tools/preview.js dist/ambient_config_ja wait=8 render
+)
 ```
 
-`--language en` でビルドした英語版は、英語だけの表示になります。ヘッドユニットの言語には従いません。
+`--language en` を付けると、ヘッドユニットの言語に従う上流の方式に戻ります。英語に固定する指定ではありません。
 
-`node kit/tools/test_ja.js` は、引数なしだと `python3` でプレビュービルドを作り直してから実行します。使う Python を変えるには `MGU_TEST_PYTHON=python3.12 node kit/tools/test_ja.js` とします。
+`test_ja.js` はプレビュービルドを作り直すため、ここでは `MGU_TEST_PYTHON=python3.12` でビルドに使う Python を指定しています。
 
 ### oap-sdk の準備
 
@@ -188,7 +171,7 @@ printf 'module.exports = {}; // fixture, never install\n' > oap-sdk/index.js
 printf '{"name":"oap-sdk","version":"0.0.0","main":"index.js"}\n' > oap-sdk/package.json
 ```
 
-`oap-sdk` と `dist` は `.gitignore` にあります。スタブでビルドした `.tgz` や `.mgu` はアプリとして動きません。本物の BMW の SDK は、上流の README（英語）の [3.1](README.en.md#31-get-the-sdk-from-your-unit) の手順で自分の車から取り出します。SDK は BMW の著作物なので、絶対に commit しないでください。本物の SDK を含む `.tgz` や `.mgu` も公開しないでください。
+`oap-sdk` と `dist` は `.gitignore` にあります。スタブでビルドした `.tgz` や `.mgu` は実車に入れないでください。本物の BMW SDK もリポジトリに含めません。
 
 ### 翻訳と文字の更新
 
@@ -197,17 +180,16 @@ python3 kit/tools/sync_locales.py ja     # ja.tsv -> kit/runtime/locales/ja.json
 python3 kit/tools/bake_japanese.py       # kit/localization/fonts/cjk-ja.json を作り直す
 ```
 
-`sync_locales.py` は Python の標準ライブラリーだけで動きます。`bake_japanese.py` には、Pillow の入った Python 3 が要ります。Noto Sans CJK Regular の TTC ファイル（fonts-noto-cjk 2.004）も要ります。スクリプトが SHA-256 で確認します。ビルドにこれらは不要です。アトラスは `kit/localization/fonts/cjk-ja.json` として commit 済みです。
+`sync_locales.py` は Python の標準ライブラリーだけで動きます。フォントの再生成には、Pillow を読み込める Python と Noto Sans CJK JP Medium の TTC ファイル（fonts-noto-cjk 2.004）を使います。確認環境では Python 3.12 で Pillow を読み込めなかったため、`/usr/bin/python3`（3.10）で `bake_japanese.py` を実行しました。通常のビルドは生成済みの `kit/localization/fonts/cjk-ja.json` を使うので、Pillow と TTC は不要です。
 
 ### 車のビルドを真似て確かめる
 
-`mgu-repo.json` の `shared` は、車のビルドがアプリのフォルダーとビルドスクリプトのほかに読むパスの一覧です。2026-12-24 に、その一覧のパスだけをコピーした木を用意しました。そこで `python3.12 kit/tools/build.py ambient_config_ja` を実行し、次のことを確かめました。
+`mgu-repo.json` の `shared` は、車のビルドがアプリのフォルダーとビルドスクリプトのほかに読むパスの一覧です。別の作業用コピーで、次の内容を確認します。
 
-- ビルドが成功し、`dist/ambient_config_ja@2.8.33.tgz` が 1 つできる（スタブの SDK で 114 ファイル、約 1.2 MB）。
+- SDK スタブでビルドでき、`dist/ambient_config_ja@2.8.33.tgz` が 1 つできる。
 - パッケージ内の `javascript/kit/locale.json` の言語は `ja` で、537 項目が `kit/runtime/locales/ja.json` と同じ。
 - パッケージ内の `javascript/kit/fonts/cjk.json` は、`kit/localization/fonts/cjk-ja.json` とバイト単位で同じ。
-- パッケージの中身は、リポジトリ全体からビルドした場合と同じ。
-- MGU Store がビルドに渡す環境変数だけを与えても（`LANG` なし、`PYTHONDONTWRITEBYTECODE=1`）、同じ結果。
+- `LICENSE`、`NOTICE.zh-CN.md`、`javascript/kit/fonts/OFL-NotoSansJP.txt` が入る。
 
 同じことを確かめるときは、`git ls-files` で `apps/ambient_config_ja` と `shared` のパスを別のフォルダーにコピーします。スタブの `oap-sdk/` を置いてからビルドします。これはパソコン上での確認です。車でのビルドは未確認です。
 
@@ -219,13 +201,13 @@ python3 kit/tools/bake_japanese.py       # kit/localization/fonts/cjk-ja.json �
 git fetch upstream && git merge upstream/main
 ```
 
-マージしたら、日本語の確認をやり直します。`python3.12 kit/tools/test_ja.py` と `node kit/tools/test_ja.js` です。`kit/tools/test_ambient_*.js` もすべて実行します。
+マージしたら、上記の日本語テストと車内照明の `node kit/tools/test_ambient_config.js` を実行します。
 
 競合したら、次のものを残します。
 
 - `apps/ambient_config_ja/app.json` の ID（`ambient_config_ja`）と `loggingId`（`OAJ1`）
 - `apps/ambient_config_ja/main.js` の日本語表示の処理
-- `kit/tools/localize.py` の `DEFAULT_LANGUAGES`
+- `apps/ambient_config_ja/app.json` の `language: "ja"` と `mgu-repo.json` の単一アプリ構成
 
 上流がアプリのフォルダー名を変えたときは、`mgu-repo.json` の `path` と `shared` も見直します。
 
@@ -233,15 +215,15 @@ git fetch upstream && git merge upstream/main
 
 1. `kit/runtime/locales/ja.tsv` に、英文と日本語訳をタブで区切った行を追加します。`{0}` のような差し込みは、原文と同じ数にします。
 2. `python3 kit/tools/sync_locales.py ja` で `ja.json` を作り直します。
-3. `python3.12 kit/tools/test_ja.py` を実行します。このテストは、アプリとキットのモジュール（`mgu`、`gauges`、`kitpages`、`qrlog`、`sheet`）の英文がすべてカタログにあるかを調べます。カタログの字がすべてアトラスにあるかも調べます。字が足りないと失敗します。
-4. 字が足りたら `python3 kit/tools/bake_japanese.py` でアトラスを作り直します。
+3. `python3 kit/tools/bake_japanese.py` でアトラスを作り直します。
+4. `python3.12 kit/tools/test_ja.py` でカタログの収録漏れと字形の欠けを確認します。
 
 語数（537）やアトラスの字形数（656）が変わったら、この README の数字も更新してください。
 
-### Store への反映
+### 配布承認後の更新判定
 
 - 車はブランチ `main` の先頭のコミットを読みます。`main` に新しいコミットがあると、Store はそれを新しいリビジョンとして表示します。
-- アップデートの対象になるのは、アプリのフォルダー、ビルドスクリプト、`mgu-repo.json` の `shared` に書いたパスです。これらが変わったコミットだけが、アプリのアップデートになります。README だけの変更はアップデートになりません（MGU Store の [PUBLISHING.md](https://github.com/robertnisipeanu/mgu-store/blob/main/docs/PUBLISHING.md) の Build scripts）。
+- アップデートの判定対象は、アプリのフォルダー、ビルドスクリプト、`mgu-repo.json` のアプリの項目と `shared` のパスです。README だけの変更はアップデートになりません（MGU Store の [PUBLISHING.md](https://github.com/robertnisipeanu/mgu-store/blob/main/docs/PUBLISHING.md) の Build scripts）。
 - アップデートは自動では入りません。Store の「設定」→「今すぐ確認」でソースを読み直し、「インストール済み」で「アップデート」を選びます。
 - `kit/tools/build.py` の読むファイルが増えたら、`mgu-repo.json` の `shared` に追加します。
 - `.github/workflows/` は上流のものです。このリポジトリでは GitHub Actions を無効にしています。上流のワークフローがアカウントの利用時間（minutes）を消費しないようにするためです。
