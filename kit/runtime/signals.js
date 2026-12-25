@@ -119,9 +119,12 @@ async function proxy(iface, instance) {
     return nativeTick(() => someip.buildProxy(cfg, String(instance)).then((p) => p.init().then(() => p)), true);
 }
 
-/** Call a method on a proxy from proxy(); params = the method's argument struct. */
-function call(p, method, params, timeoutMs) {
-    return nativeTick(() => p.callMethod(method, params || {}, timeoutMs || 5000), true);
+/** Call a method on a proxy from proxy(); canSend, if set, runs at native dispatch. */
+function call(p, method, params, timeoutMs, canSend) {
+    return nativeTick(() => {
+        if (canSend && !canSend()) throw new Error('request cancelled');
+        return p.callMethod(method, params || {}, timeoutMs || 5000);
+    }, true);
 }
 
 /**
@@ -140,9 +143,21 @@ function on(p, name, fn, log) {
 }
 
 /** Availability of a proxy's provider; fn(bool) on every change. */
-function onAvailable(p, fn) {
-    return nativeTick(() => { try { return p.subscribeToAvailability((a) => fn(!!a)); } catch (e) { return null; } }, true)
-        .then(() => { if (p.isAvailable && p.isAvailable()) fn(true); });
+function onAvailable(p, fn, strict) {
+    let observed = false;
+    return nativeTick(() => {
+        try {
+            return p.subscribeToAvailability((a) => {
+                observed = true;
+                fn(strict ? a === true : !!a);
+            });
+        }
+        catch (e) { if (strict) throw e; return null; }
+    }, true)
+        .then(() => {
+            const up = p.isAvailable && p.isAvailable();
+            if (strict ? !observed && up === true : up) fn(true);
+        });
 }
 
 module.exports = { watch, watching, proxy, call, set, on, onAvailable, loadConfig, hasNative: () => !!someip };

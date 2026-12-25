@@ -191,6 +191,7 @@ class Display {
         // RHMI uuid, which the gate then ignores) is drawn in the HMI's own image until the gate agrees.
         gpu.on('state', (st) => {
             if (this.gpu !== gpu) return;
+            if ((!st.onScreen || !st.front) && this.onCover) this.onCover();
             clearTimeout(this.frontTimer);
             if (st.front) {
                 this._ctlRetry(gpu);
@@ -329,6 +330,7 @@ class Display {
     /** Draw sheet over the page until it closes (sheet.js). false: not possible now. */
     openSheet(sheet) {
         if (!this.canSheet()) return false;
+        if (this.onCover) this.onCover();
         if (!this.sheet) this.saved = this.app;          // the app's last frame, back when the sheet closes
         this.sheetHead = false;
         this.sheet = sheet; this.sheetDown = -1;

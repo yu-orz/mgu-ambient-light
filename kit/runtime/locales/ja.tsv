@@ -1,5 +1,30 @@
 # 日本語版: app.json と RHMI 設定
 Ambient config	アンビエントライト
+Change interior ambient light colours while parked	停車中に車内のアンビエントライトの色を変更します。
+Select P and stop the car	Pレンジに入れて停車してください
+Applying colour...	色を送信中…
+Colour sent	色を送信しました
+Colour could not be sent	色を送信できませんでした
+Colour is already selected	この色は選択済みです
+Wait, then select again	少し待ってから選び直してください
+Colour changes are paused	色の変更を停止しています
+Open this page to select a colour	この画面を開いて色を選んでください
+Checking stock colours	純正色を確認中…
+Stock colours are unavailable	純正色を取得できません
+Select a stock colour	純正色を選んでください
+To retry, move focus away and select again	選び直すときは別の色にカーソルを移してください
+Stock colour 1	純正色 1
+Stock colour 2	純正色 2
+Stock colour 3	純正色 3
+Stock colour 4	純正色 4
+Stock colour 5	純正色 5
+Stock colour 6	純正色 6
+Stock colour 7	純正色 7
+Stock colour 8	純正色 8
+Stock colour 9	純正色 9
+Stock colour 10	純正色 10
+Stock colour 11	純正色 11
+Stock colour 12	純正色 12
 Any colour on the ambient light, animations, and a look for each driving mode	アンビエントライトの色やアニメーションを変更し、走行モードごとに設定できます。
 Settings	設定
 Car type	車両タイプ

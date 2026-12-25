@@ -100,6 +100,7 @@ WIDGETS = {
     'text3':     ('label', 'LT_Label_3Row_1TextDyn', {2: 1, 3: 0}),
     # menu rows: Visible=1, Focusable=2 - as in BMW's smartinterior menus
     'button':    ('button', 'LT_Button_1Row', {2: 1, 3: 2}),
+    'actionbutton': ('button', 'LT_Button_1Row', {2: 1, 3: 3}),
     'iconbutton': ('button', 'LT_Button_1Row_1IconLeft', {2: 1, 3: 2}),
     'twocol':    ('button', 'LT_Button_1Row_2Col7030_2Text', {2: 1, 3: 2}),
     # settings: label on the 1st row, value on the 2nd, each the full width (BMW's parking app
@@ -117,7 +118,7 @@ STATE8 = 'LT_State_Wide_List'
 BUTTON8 = ('button', 'LT_Button_MediaEntry_1Row', {2: 1, 3: 3})
 LABEL8 = ('label', 'LT_ScrollLabel', {2: 1, 3: 0})
 WIDGETS8 = dict({k: LABEL8 for k in ('header', 'text', 'text3', 'scroll', 'laptimer')},
-                **{k: BUTTON8 for k in ('barbutton', 'button', 'iconbutton', 'twocol', 'tworow', 'checkbox')},
+                **{k: BUTTON8 for k in ('barbutton', 'button', 'actionbutton', 'iconbutton', 'twocol', 'tworow', 'checkbox')},
                 graphic=('label', None, {2: 1, 3: 0}))
 # a hidden label in the first state of the iDrive 8 description: the app knows by it which cells to write
 HMI8_MARK = 'KIT_HMI_ID8'
@@ -654,7 +655,8 @@ def build(app_id, language=None, preview_only=False):
     # --- source/ (the npm package) ---
     pkg = {
         'name': app_id, 'version': ver, 'description': spec.get('description', spec['title']),
-        'main': 'javascript/app.js', 'private': False, 'author': spec.get('vendor', 'custom'), 'license': 'UNLICENSED',
+        'main': 'javascript/app.js', 'private': False, 'author': spec.get('vendor', 'custom'),
+        'license': spec.get('license', 'UNLICENSED'),
         'engines': {'node': '>=8.7.0'},
         'oapAppSettings': {
             'maxDiskUsage': spec.get('maxDiskUsage', 20971520), 'cpuLimit': spec.get('cpuLimit', 60),
