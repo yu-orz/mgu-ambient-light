@@ -97,9 +97,9 @@ assert not source_text - CATALOG.keys(), sorted(source_text - CATALOG.keys())
 spec = localize_spec(MANIFEST)
 assert spec['title'] == MANIFEST['texts']['ja']['title'] == 'アンビエントライト'
 assert spec['description'] == MANIFEST['texts']['ja']['description']
-assert spec['version'] == '2.8.33' and spec['loggingId'] == 'OAJ1'
-assert localize_spec(MANIFEST, 'en')['version'] == '2.8.33-en.1'
-assert localize_spec(MANIFEST, 'ko')['version'] == '2.8.33-ko.2'
+assert spec['version'] == '2.8.34' and spec['loggingId'] == 'OAJ1'
+assert localize_spec(MANIFEST, 'en')['version'] == '2.8.34-en.1'
+assert localize_spec(MANIFEST, 'ko')['version'] == '2.8.34-ko.2'
 assert len(spec['settings']) == 33 and spec['signals'] == MANIFEST['signals']
 for original, translated in zip(MANIFEST['settings'], spec['settings']):
     assert translated == dict(original, label=CATALOG[original['label']], **(
@@ -134,7 +134,7 @@ with tempfile.TemporaryDirectory(prefix='mgu-ja-test-') as tmp:
     with patch.multiple(build, SDK=str(sdk), DIST=tmp, APPS=str(apps)):
         build.build(APP.name)
         build.build(renamed.name)
-    with tarfile.open(Path(tmp) / 'ambient_config_ja@2.8.33.tgz') as bundle:
+    with tarfile.open(Path(tmp) / 'ambient_config_ja@2.8.34.tgz') as bundle:
         def read(path):
             with bundle.extractfile('package/' + path) as f:
                 return f.read()
@@ -154,7 +154,7 @@ with tempfile.TemporaryDirectory(prefix='mgu-ja-test-') as tmp:
         tables = {lang: json.loads(read(prefix + lang + '.json')) for lang in build.LANGS}
         assert len(tables) == 33 and all(tbl == tables['ja_JP'] for tbl in tables.values())
         values = set(tables['ja_JP'].values())
-        assert {'設定', spec['title'], CREDIT['settingsTitle'], CREDIT['settingsLink']} <= values
+        assert {'前へ', '次へ', 'OK', '次のタブ', '設定', spec['title'], CREDIT['settingsTitle'], CREDIT['settingsLink']} <= values
         assert all(s['label'] in values for s in spec['settings'] if not s.get('hidden'))
         assert not any(s['label'] in values for s in MANIFEST['settings'])
         shipped = (json.loads(bundle.extractfile(n).read()) for n in bundle.getnames()
@@ -163,7 +163,8 @@ with tempfile.TemporaryDirectory(prefix='mgu-ja-test-') as tmp:
         assert all(s['atlasW'] <= 1024 and s['atlasH'] <= 4096 for s in sizes)
         assert sum(s['atlasH'] for s in sizes) < 8192
     subprocess.run(['node', str(KIT / 'tools/test_ja.js'), str(Path(tmp) / APP.name)], cwd=ROOT, check=True)
-    with tarfile.open(Path(tmp) / 'ambient_config_ja2@2.8.33.tgz') as copied:
+    subprocess.run(['node', str(KIT / 'tools/test_ambient_ui.js'), str(Path(tmp) / APP.name)], cwd=ROOT, check=True)
+    with tarfile.open(Path(tmp) / 'ambient_config_ja2@2.8.34.tgz') as copied:
         def read_copy(path):
             return copied.extractfile('package/' + path).read()
         assert json.loads(read_copy('package.json'))['name'] == renamed.name
@@ -172,10 +173,10 @@ with tempfile.TemporaryDirectory(prefix='mgu-ja-test-') as tmp:
         assert read_copy('javascript/kit/fonts/cjk.json') == font.read_bytes()
     with patch.multiple(build, SDK=str(sdk), DIST=tmp, APPS=str(apps)):
         build.build(APP.name, 'en')
-    with tarfile.open(Path(tmp) / 'ambient_config_ja@2.8.33-en.1.tgz') as english:
+    with tarfile.open(Path(tmp) / 'ambient_config_ja@2.8.34-en.1.tgz') as english:
         def read_en(path):
             return json.load(english.extractfile('package/' + path))
-        assert read_en('package.json')['version'] == '2.8.33-en.1'
+        assert read_en('package.json')['version'] == '2.8.34-en.1'
         assert read_en('javascript/kit/app-spec.json')['title'] == MANIFEST['title']
         en_locale = read_en('javascript/kit/locale.json')
         assert en_locale['language'] == 'en' and en_locale['hmiStrings']['zh-CN']

@@ -196,7 +196,7 @@ class Display {
                 this._ctlRetry(gpu);
                 this._frontCcuWanted();
                 this._reclaim();
-                if (this.blocked) { this.blocked = false; this.log.info('display: renderer has the app in front again'); this.lastWords = null; this._syncVisible(); this._grab(); this._hmiBar(); }
+                if (this.blocked) { this.blocked = false; this.log.info('display: renderer has the app in front again'); this.lastWords = null; this._syncVisible(); this._grab(); this._hmiBar(); this._layoutChanged(); }
                 return;
             }
             this.frontTimer = setTimeout(() => {
@@ -490,7 +490,10 @@ class Display {
         const inside = (r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
         // the app takes a whole gesture (ctx.onTouch: a dial or a slider under the finger): every move goes to it, and no
         // tap, scroll or target follows from it
-        if (this.own() && this.onTouch && !this.sheet && (phase === 1 || this.touchTaken)) {
+        // Standard layout can receive page touches even though the HMI keeps its own bar and knob.
+        const own = this.own();
+        const pageInput = own || (this.barNavigation && this.active() && this.gpu.touch);
+        if (pageInput && this.onTouch && !this.sheet && (phase === 1 || this.touchTaken)) {
             if (phase === 1) {
                 let took = false;
                 try { took = !!this.onTouch(1, x, y); } catch (e) { this.log.error('touch', e); }
@@ -502,9 +505,9 @@ class Display {
                 return;
             }
         }
-        if (this.own()) {
+        if (pageInput) {
             const pl = this.place, sx = x * pl.scale + pl.ox, sy = y * pl.scale + pl.oy;
-            const bar = sy >= pl.h - this.barH() ? this.buttons().find((b) => sx >= b.x - this.barOff - pl.x && sx < b.x - this.barOff - pl.x + b.w) : null;
+            const bar = own && sy >= pl.h - this.barH() ? this.buttons().find((b) => sx >= b.x - this.barOff - pl.x && sx < b.x - this.barOff - pl.x + b.w) : null;
             // the header's tabs (Settings among them) work over a sheet too
             const tab = !bar && (this.tabs || []).find(inside);
             const tgt = !bar && !tab && !this.sheet ? (this.pageTargets || []).find(inside) : null;
@@ -733,6 +736,7 @@ class Display {
         // where the frame lands on screen (apps that draw some parts in screen pixels, r.xf)
         r.place = this.active() ? this.place : null;
         // the kit runs the screen: buttons drawn on the page (G.button) take the place of the bar's
+        r.barNavigation = false;
         r.own = this.own() && this.active();
         r.extra = r.own && this.place.extra ? this.place.extra : 0;
         return r;
@@ -746,6 +750,7 @@ class Display {
         if (!(r instanceof Recorder)) return softImage(name, r);
         if (r.chrome && r.chrome.tabs) this.tabInfo = r.chrome.tabs;
         else if (r.tabInfo) this.tabInfo = r.tabInfo;
+        this.barNavigation = !!r.barNavigation;
         if (!this.sheet) { this.pageTargets = r.targets || []; this.pageScroll = r.scroll && typeof r.scroll === 'object' ? r.scroll : !!r.scroll; }
         // a sheet is over the page: the app's frames wait (the last one comes back when it closes)
         if (this.sheet && this.active() && this.place.full) {

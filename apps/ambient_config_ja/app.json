@@ -13,7 +13,7 @@
       "description": "アンビエントライトの色やアニメーションを変更し、走行モードごとに設定できます。"
     }
   },
-  "version": "2.8.33",
+  "version": "2.8.34",
   "vendor": "custom",
   "loggingId": "OAJ1",
   "iconGlyph": "ambient",
@@ -84,6 +84,10 @@
       "kind": "canvas",
       "title": "Ambient config",
       "buttons": [
+        ["BTN_PREV", "Previous"],
+        ["BTN_NEXT", "Next"],
+        ["BTN_OK", "OK"],
+        ["BTN_PAGE", "Next tab"],
         [
           "BTN_SETTINGS",
           "Settings"

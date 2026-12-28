@@ -858,7 +858,7 @@ function menuBar(cv, t, x, y, w, h, buttons, focus, variant, flash) {
 
 /**
  * A button on the page: a rounded box with its label, pressed by a tap or the controller (cv.target). Drawn
- * only where the kit runs the screen (display.js: the app's bar button then leaves the bar, hideButton).
+ * where the kit runs the screen or the app navigates targets via HMI buttons (cv.barNavigation).
  * opts: { key (default: the label), color (a warning colour, for resets), primary (lit from below in the theme's
  * colour), busy (drawn dimmed, nothing to press), confirm (a reset: the first press asks, Confirm pressed
  * within 5 s runs it), round (a pill), glyph ('minus', 'plus', 'up', 'down', 'left', 'right', 'centre':
@@ -889,7 +889,7 @@ function pressing(key, run) {
 const lit = (key) => pressed.has(key) && Date.now() - pressed.get(key) < PRESS_MS;
 function button(cv, t, x, y, w, h, label, run, opts) {
     let o = opts || {};
-    if (!cv.own) return 0;              // elsewhere the HMI's bar has the button
+    if (!cv.own && !cv.barNavigation) return 0;
     if (o.confirm && run) {
         const key = o.key || label, act = run, live = () => armed.has(key) && Date.now() - armed.get(key) < 5000;
         if (live()) { label = 'Confirm'; o = Object.assign({}, o, { color: t.crit, primary: true, glyph: null }); }
@@ -942,7 +942,7 @@ function glyph(cv, g, cx, cy, s, c) {
  * G.button is. Returns the width.
  */
 function segment(cv, t, x, y, w, h, items) {
-    if (!cv.own) return 0;
+    if (!cv.own && !cv.barNavigation) return 0;
     const S = t.sel || t.accent, p = 4, iw = (w - 2 * p) / Math.max(1, items.length);
     cv.roundRect(x, y, w, h, 6, '#00000073');
     cv.strokeRoundRect(x, y, w, h, 6, 1, '#ffffff2e');

@@ -47,7 +47,7 @@ const MODE_NAMES = { sport: 'Sport', comfort: 'Comfort', eco: 'Eco Pro', adaptiv
     sportPlus: 'Sport Plus', sportInd: 'Sport Individual', m1: 'M1', m2: 'M2' };
 const QUICK = [['Red', [255, 0, 0]], ['Orange', [255, 100, 0]], ['Amber', [255, 170, 0]], ['Yellow', [255, 235, 0]], ['Green', [0, 255, 60]],
     ['Cyan', [0, 230, 255]], ['Blue', [0, 70, 255]], ['Violet', [120, 60, 255]], ['Pink', [255, 40, 170]], ['White', [255, 255, 255]]];
-const RING = { cx: 290, cy: 288, R: 186, r: 136 }, DIAL = { cx: 655, cy: 400, R: 54, r: 43 };
+const RING = { cx: 290, cy: 260, R: 158, r: 112 }, DIAL = { cx: 655, cy: 400, R: 54, r: 43 };
 
 const ON_BY_DEFAULT = ['follow', 'flashAlerts'];
 const MOVE_DRAW_MS = 250;            // a moving scene's picture: at most 4 a second
@@ -475,23 +475,28 @@ mgu.run({
             cv.arc(kx, ky, 0, 22, 0, 360, '#ffffff'); cv.arc(kx, ky, 0, 16, 0, 360, S.hsv(h, 1, 1));
             const shownRgb = c.rgb.map((x) => Math.round(x * (0.35 + 0.65 * c.bright / 100)));
             cv.arc(RING.cx, RING.cy, 0, RING.r - 18, 0, 360, shownRgb);
-            cv.text(nearest(c.rgb), RING.cx, RING.cy + 4, 38, textOn(shownRgb), { align: 'center', font: 'bold' });
+            cv.text(nearest(c.rgb), RING.cx, RING.cy + 4, 32, textOn(shownRgb), { align: 'center', font: 'bold' });
             cv.text(part === 'all' ? 'Whole car' : part === 'upper' ? 'Upper lights' : 'Lower lights', RING.cx, RING.cy + 40, 20, textOn(shownRgb), { align: 'center' });
-            G.button(cv, t, 44, 446, 56, 48, '<', () => stepHue(-15), { key: 'h-' });
-            G.button(cv, t, 480, 446, 56, 48, '>', () => stepHue(15), { key: 'h+' });
-
             cv.text('Colouring', 566, 92, 20, t.dim);
             [['all', 'Whole car'], ['upper', 'Upper lights'], ['lower', 'Lower lights']].forEach(([k, n], i) => {
                 G.button(cv, t, 566, 104 + i * 56, 176, 46, n, () => { part = k; return redraw(); }, { primary: part === k, key: 'part-' + k });
             });
-            // the ring has every colour at its fullest: white is its own button
-            G.button(cv, t, 566, 272, 176, 46, 'White', () => setRgb([255, 255, 255]), { primary: isOn() && sel === 'White', key: 'white' });
+            G.button(cv, t, 44, 236, 56, 48, '<', () => stepHue(-15), { key: 'h-' });
+            G.button(cv, t, 480, 236, 56, 48, '>', () => stepHue(15), { key: 'h+' });
+            cv.text('Brightness', DIAL.cx, 312, 23, t.text, { align: 'center', font: 'bold' });
             cv.arc(DIAL.cx, DIAL.cy, DIAL.r, DIAL.R, -135, 135, withAlpha('#ffffff', 0.12), { round: true });
-            cv.arc(DIAL.cx, DIAL.cy, DIAL.r, DIAL.R, -135, -135 + 270 * c.bright / 100, S.hsv(h, 1, 1), { round: true });
+            cv.arc(DIAL.cx, DIAL.cy, DIAL.r, DIAL.R, -135, -135 + 270 * c.bright / 100, c.rgb, { round: true });
             cv.text(c.bright + '%', DIAL.cx, DIAL.cy + 6, 28, t.text, { align: 'center', font: 'bold' });
-            cv.text('Brightness', DIAL.cx, DIAL.cy + 32, 15, t.dim, { align: 'center' });
             G.button(cv, t, 580, 464, 64, 44, '-', () => setBright(c.bright - 10), { key: 'b-' });
             G.button(cv, t, 666, 464, 64, 44, '+', () => setBright(c.bright + 10), { key: 'b+' });
+
+            // After the fine controls in knob order. White has no hue on the ring.
+            QUICK.forEach(([name, rgb], i) => {
+                const x = 44 + i * 50;
+                cv.roundRect(x + 3, 447, 37, 40, 6, rgb);
+                if (name === sel) cv.fillRect(x + 6, 493, 31, 4, t.text);
+                cv.target(x, 444, 43, 46, () => setRgb(rgb), 'colour-' + name, 8);
+            });
 
             G.panel(cv, t, 776, 44, 800, 468, editing ? MODE_NAMES[editing] + ' will look' : 'In the car');
             if (lights.state === 'none' && !editing) return drawBmwColours(cv, t);
@@ -806,11 +811,57 @@ mgu.run({
             });
         }
 
+        // Outside the full touch layout the HMI owns the knob.
+        // Its bar navigates the same targets by key, even when a redraw changes the list.
+        let barTargets = [], barKey = null, barPage = -1;
+        const moveBar = (delta) => {
+            if (!barTargets.length) return;
+            const i = barTargets.findIndex((q) => q.key === barKey);
+            barKey = barTargets[(i + delta + barTargets.length) % barTargets.length].key;
+            return redraw();
+        };
+        const openTab = (i) => {
+            page = i;
+            if (i >= 2) editing = null;
+            if (i >= 4) strobeSeen = Date.now();
+            pauseCheck();
+            return redraw();
+        };
+        const barActions = {
+            BTN_PREV: () => moveBar(-1),
+            BTN_NEXT: () => moveBar(1),
+            BTN_OK: () => {
+                const target = barTargets.find((q) => q.key === barKey);
+                if (target) return target.run();
+            },
+            BTN_PAGE: () => openTab((page + 1) % TABS.length),
+        };
+        Object.keys(barActions).forEach((id) => {
+            ctx.hideButton(id);
+            ui.onClick(id, barActions[id]);
+        });
+        ctx.onLayout(() => { dirty = true; });
+        ui.onVisible((name, visible) => { if (name === 'MAIN' && visible) dirty = true; });
+
         async function render() {
             const t = ctx.theme(), cv = ctx.canvas(W, H).clear(t.bg);
             if (page >= tabs().length) page = 0;
+            cv.barNavigation = !cv.own && page < TABS.length;
             [drawColour, drawAnimations, drawModes, drawFavs, drawStrobe, drawSeq, drawStealthTab][page](cv, t);
+            barTargets = cv.barNavigation ? cv.targets : [];
+            // A tap and the HMI's OK button share one focus on the standard layout.
+            barTargets.forEach((target) => {
+                const run = target.run;
+                target.run = () => { barKey = target.key; return run(); };
+            });
+            const focus = (barPage === page && barTargets.find((q) => q.key === barKey)) || barTargets[0];
+            barPage = page;
+            barKey = focus && focus.key;
             G.frame(cv, t, tabs(), page, []);
+            if (focus) {
+                if (!cv.chrome && cv.tabRects.every((r) => r.x + r.w < 1220)) cv.text(translate('Previous') + ' / ' + translate('Next') + '   OK', 1440, 25, 19, t.text, { align: 'right' });
+                cv.strokeRoundRect(focus.x - 3, focus.y - 3, focus.w + 6, focus.h + 6, 8, 3, t.text);
+            }
             dirty = false;
             await ui.image('MAIN_GFX', cv);
         }
@@ -905,7 +956,7 @@ mgu.run({
                 return null;
             });
         }
-        ctx.onTab((i) => { page = i; if (i >= 2) editing = null; if (i >= 4) strobeSeen = Date.now(); pauseCheck(); return redraw(); });
+        ctx.onTab(openTab);
         lights.on('change', () => { dirty = true; });
         ambient.on('change', () => { dirty = true; });
         others.on('change', () => { dirty = true; });

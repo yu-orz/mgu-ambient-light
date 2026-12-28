@@ -2,7 +2,7 @@
 
 **車内アンビエントライトの色とアニメーションを設定するアプリ「Ambient config」の日本語版です。**
 
-BMW のヘッドユニット（iDrive 7 / iDrive 8）で動きます。アプリ ID は `ambient_config_ja`、バージョンは 2.8.33 です。表示は最初から日本語です。このリポジトリ `yu-orz/mgu-ambient-light` は非公開で、MGU Store のソースとして使います。出すアプリはこの 1 つだけです。MGU Store は、ヘッドユニット上でアプリを入れたり更新したりするアプリストアです（[robertnisipeanu/mgu-store](https://github.com/robertnisipeanu/mgu-store)）。
+BMW のヘッドユニット（iDrive 7 / iDrive 8）で動きます。アプリ ID は `ambient_config_ja`、バージョンは 2.8.34 です。表示は最初から日本語です。このリポジトリ `yu-orz/mgu-ambient-light` は非公開で、MGU Store のソースとして使います。出すアプリはこの 1 つだけです。MGU Store は、ヘッドユニット上でアプリを入れたり更新したりするアプリストアです（[robertnisipeanu/mgu-store](https://github.com/robertnisipeanu/mgu-store)）。
 
 色と明るさは、車内全体、上側ライト、下側ライトのそれぞれに設定できます。アニメーションは 5 種類です。走行モードごとに見た目を設定し、お気に入りを 6 件まで保存できます。設計上はヘッドユニットの起動時から動き、画面を閉じても走行モードに合わせて車内の色を切り替えます。施錠して車を離れたあとの純正色への復帰を含め、実車での挙動は未確認です。
 
@@ -18,29 +18,30 @@ BMW のヘッドユニット（iDrive 7 / iDrive 8）で動きます。アプリ
 
 ## 上流との違い
 
-照明制御は上流を引き継いでいます。主な変更はアプリの識別子、日本語表示、ビルド時の言語選択とパッケージ構成です。
+照明制御は上流を引き継いでいます。主な変更は起動画面の操作方法、アプリの識別子、日本語表示、ビルド時の言語選択とパッケージ構成です。
 
 | 項目 | 上流 `ambient_config` | 日本語版 `ambient_config_ja` |
 |---|---|---|
 | アプリ ID | `ambient_config` | `ambient_config_ja`（`apps/ambient_config_ja/`） |
 | `loggingId` | `OAA4` | `OAJ1` |
-| バージョン | 2.8.33 | 2.8.33（同じ） |
+| バージョン | 2.8.33 | 2.8.34 |
 | アプリ名 | Ambient config | アンビエントライト |
 | 表示言語 | 英語。ヘッドユニットの言語が簡体中文のときは簡体中文 | 日本語に固定。ヘッドユニットの言語には従わない |
-| 文言 | 英語と簡体中文 | `kit/runtime/locales/ja.json`（537 項目。元は `ja.tsv`） |
+| 文言 | 英語と簡体中文 | `kit/runtime/locales/ja.json`（539 項目。元は `ja.tsv`） |
 | 車のアプリメニューと設定画面の文言 | ヘッドユニットの言語に従う（英語か簡体中文） | 日本語。33 言語分の文字列テーブルすべてに日本語を入れている |
 | 文字の形 | Noto Sans SC から作ったアトラス | Noto Sans CJK JP Medium 2.004 から作ったアトラス 1 枚（59 px、字形 656 個、1024 × 2025）。同梱アトラスは合計 5201 行 |
 | 翻訳のクレジット | なし | 設定画面に「日本語版」の行。画面の隅には何も描かない |
 
 アプリのフォルダーは 16 ファイルあります。上流から変わったのは 2 ファイルです。
 
-- `app.json`: ID、`loggingId`、日本語のタイトルと説明、ビルド時の既定言語を指定します。
-- `main.js`: 色名を日本語で表示する処理と、日本語の文を折り返す処理を加えました。
+- `app.json`: ID、`loggingId`、日本語のタイトルと説明、ビルド時の既定言語と操作バーのボタンを指定します。
+- `main.js`: 色名の日本語表示、文の折り返し、起動画面の色見本と操作バーによる項目選択を加えました。
 
 残りの 14 ファイルは上流と同じです。33 項目ある設定のキーと既定値、車から読む信号、車への書き込みも上流のままです。
 
-日本語のためにキットも変えています。
+日本語表示と入力のためにキットも変えています。
 
+- `kit/runtime/display.js`、`kit/runtime/gauges.js` で、操作バーからの選択を使う画面でもボタンを描画し、対応環境ではタッチを受け付けます。
 - `kit/runtime/i18n.js`、`kit/runtime/kitpages.js`
 - `kit/tools/` の `build.py`、`localize.py`、`sync_locales.py`、`make_kit.py`、`locale-revisions.json`
 
@@ -96,24 +97,39 @@ BMW のヘッドユニット（iDrive 7 / iDrive 8）で動きます。アプリ
 
 1. ブランチ `main` の最新のコミットをダウンロードします。
 2. 車にある BMW の純正アプリから `oap-sdk` を生成します。
-3. `mgu-repo.json` の指定どおり、`kit/tools/build.py` を Python 3.12 で実行します。`dist/ambient_config_ja@2.8.33.tgz` ができます。
+3. `mgu-repo.json` の指定どおり、`kit/tools/build.py` を Python 3.12 で実行します。`dist/ambient_config_ja@2.8.34.tgz` ができます。
 4. そのパッケージをインストールします。
 
 ビルドの間は Store に「ビルド中」と出ます。MGU Store の設定では、ビルドはネットワークなし、10 分以内、リポジトリのコピーと書き込みの合計は 200 MB までです。このビルドはファイルのコピーと圧縮だけで、ダウンロードはしません。車での所要時間は未確認です。
 
-バージョンが同じ 2.8.33 のままでも、ブランチ `main` に新しいコミットがあると、Store はそれを新しいリビジョンとして表示します。コミットのハッシュで区別します。
+バージョンが同じ 2.8.34 のままでも、ブランチ `main` に新しいコミットがあると、Store はそれを新しいリビジョンとして表示します。コミットのハッシュで区別します。
 
 iDrive 8 では、インストールと削除はヘッドユニットの次回起動後に反映されます。Store のウィジェット画面では文字入力ができないので、ソースやトークンはスマホのページかパソコンから追加します（[MGU Store の README](https://github.com/robertnisipeanu/mgu-store#sources)）。
 
 ## 車での確認チェックリスト
 
-すべて未確認です。承認後に停車中に確認する項目です。結果にはコミット、ID7 / ID8、アプリと依存ツールの版を添え、ホストの検証結果とは分けて記録します。
+旧版では、全画面でアプリが入力を受け持つ場合に限ってゾーンや明るさのボタンを表示し、それ以外では操作バーに「設定」しかありませんでした。2.8.34 の実車確認は未実施です。配布承認後、レビュー済みの版を使い、停車中に確認してください。プレビューと SDK スタブ入りパッケージは使えません。
+
+### 起動直後のカラー操作
+
+1. Store で `ambient_config_ja` 2.8.34、描画用の `idrive7-renderd` **2.1.18 以上**、コントローラー入力用の `mgu-inputgate` **1.1.0 以上**を確認します。車載ビルドには別途 `mgu-python`（Python 3.12）と `mgu-deploy` が必要です。
+2. 起動直後の「カラー」に「車内全体」「上側ライト」「下側ライト」、色環、左右の矢印、白を含む 10 色、明るさの％と「−」「＋」があることを確認します。元の色と明るさを控えます。
+3. 全画面でアプリが入力を受け持つときは、ノブを回して項目に合わせ、押して決定します。操作バーが出ているときは「前へ」「次へ」で白枠を移し、「OK」で決定します。「次のタブ」は画面を切り替えます。タッチ対応時は項目を直接タップでき、色環と明るさのダイヤルはドラッグできます。
+4. 「上側ライト」を選びます。色環中央の範囲表示だけが切り替わり、選んだだけでは色や明るさが変わらないことを確認します。赤を選んで「−」を押し、上側だけが赤く暗くなることを確認します。
+5. 「下側ライト」で青を選んで「＋」を押し、上側が赤のまま下側だけが変わることを確認します。「車内全体」で白を選び、両側が白になることを確認します。明るさの範囲は 5～100% です。
+6. 利用できる入力方法ごとに、別のタブから戻った後とアプリを開き直した後にも操作できることを確認します。最後に元の設定へ戻します。純正色を使っていた場合は「純正カラー」で復帰を確認します。
+
+**画面表示と実際の点灯を別々に記録してください。** 選択枠が動かない場合はレイアウトと入力方法を、表示だけ変わる場合はライトの検出状態や「別の照明アプリが動作中」の有無も控えます。車両のライトが見つからない場合は、色見本を選べても実際の点灯は確認できません。
+
+### 記録項目
+
+コミット、ID7 / ID8、アプリと依存ツールの版、レイアウト、入力方法、期待値と観測結果を記録します。ホスト検証とは分け、トークンや車両識別情報が写った記録は残しません。
 
 | # | 確認すること | よい状態 | 状態 |
 |---|---|---|---|
 | 1 | ソース | 「ソース」に `yu-orz/mgu-ambient-light`（ブランチ `main`）がある。Store に「アンビエントライト」が 1 つだけ出る | 未確認 |
 | 2 | ビルド | 「ビルド中」のあと、エラーなくインストールが終わる | 未確認 |
-| 3 | 依存ツール | `idrive7-renderd` と `mgu-inputgate` が入っている | 未確認 |
+| 3 | 依存ツール | `idrive7-renderd` と `mgu-inputgate` が要件の版以上 | 未確認 |
 | 4 | アプリ一覧 | 車のアプリに「アンビエントライト」が出る | 未確認 |
 | 5 | 表示言語 | タブ（カラー、アニメーション、走行モード、お気に入り）とボタンが日本語 | 未確認 |
 | 6 | 文字 | かなと漢字が抜けずに表示される。枠からはみ出さない | 未確認 |
@@ -139,7 +155,7 @@ iDrive 8 では、インストールと削除はヘッドユニットの次回�
 
 ## パソコンでのビルドとテスト
 
-確認環境は Linux、Node.js 24.19.0、Python 3.12.16 です。日本語のテストでは翻訳・字形・パッケージ・描画を確認します。車内照明のテストは模擬データを使うため、いずれも実車の挙動を確かめるものではありません。
+ホスト検証には Linux、Node.js 24.22.1、Python 3.12.3 を使用しました。車載アプリの実行環境は Node.js 8 です。競合検出とランタイムのテストには、一時ディレクトリで Unix ドメインソケットを作成できる環境が必要です。日本語のテストでは翻訳・字形・パッケージ・描画を確認します。車内照明のテストは模擬データを使うため、いずれも実車の挙動を確かめるものではありません。
 
 ```sh
 (
@@ -149,7 +165,12 @@ iDrive 8 では、インストールと削除はヘッドユニットの次回�
   python3.12 kit/tools/build.py ambient_config_ja --language en
   python3.12 kit/tools/test_ja.py
   MGU_TEST_PYTHON=python3.12 node kit/tools/test_ja.js
+  MGU_TEST_PYTHON=python3.12 node kit/tools/test_ambient_ui.js
   node kit/tools/test_ambient_config.js
+  node kit/tools/test_ambient_rgb.js
+  node kit/tools/test_ambient_others.js
+  node kit/tools/test_runtime.js
+  python3.12 kit/tools/test_id8_ui.py
 
   # SDK 不要のプレビュー。PNG は preview/ に出る
   python3.12 kit/tools/build.py ambient_config_ja --preview-only
@@ -159,7 +180,7 @@ iDrive 8 では、インストールと削除はヘッドユニットの次回�
 
 `--language en` を付けると、ヘッドユニットの言語に従う上流の方式に戻ります。英語に固定する指定ではありません。
 
-`test_ja.js` はプレビュービルドを作り直すため、ここでは `MGU_TEST_PYTHON=python3.12` でビルドに使う Python を指定しています。
+`test_ja.js` と `test_ambient_ui.js` は引数を省略するとプレビュービルドを作り直すため、ここでは `MGU_TEST_PYTHON=python3.12` でビルドに使う Python を指定しています。
 
 ### oap-sdk の準備
 
@@ -186,8 +207,8 @@ python3 kit/tools/bake_japanese.py       # kit/localization/fonts/cjk-ja.json �
 
 `mgu-repo.json` の `shared` は、車のビルドがアプリのフォルダーとビルドスクリプトのほかに読むパスの一覧です。別の作業用コピーで、次の内容を確認します。
 
-- SDK スタブでビルドでき、`dist/ambient_config_ja@2.8.33.tgz` が 1 つできる。
-- パッケージ内の `javascript/kit/locale.json` の言語は `ja` で、537 項目が `kit/runtime/locales/ja.json` と同じ。
+- SDK スタブでビルドでき、`dist/ambient_config_ja@2.8.34.tgz` が 1 つできる。
+- パッケージ内の `javascript/kit/locale.json` の言語は `ja` で、539 項目が `kit/runtime/locales/ja.json` と同じ。
 - パッケージ内の `javascript/kit/fonts/cjk.json` は、`kit/localization/fonts/cjk-ja.json` とバイト単位で同じ。
 - `LICENSE`、`NOTICE.zh-CN.md`、`javascript/kit/fonts/OFL-NotoSansJP.txt` が入る。
 
@@ -218,7 +239,7 @@ git fetch upstream && git merge upstream/main
 3. `python3 kit/tools/bake_japanese.py` でアトラスを作り直します。
 4. `python3.12 kit/tools/test_ja.py` でカタログの収録漏れと字形の欠けを確認します。
 
-語数（537）やアトラスの字形数（656）が変わったら、この README の数字も更新してください。
+語数（539）やアトラスの字形数（656）が変わったら、この README の数字も更新してください。
 
 ### 配布承認後の更新判定
 
